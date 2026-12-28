@@ -1,0 +1,896 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\hypersetup{
+  pdftitle={Four-Level Polytopes Without Triangular Two-Faces and All Three-Level 3D Polytopes Satisfy Hadwiger's (1957) Illumination Conjecture},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\makeatletter\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{0.6\baselineskip}{-0.6em}{\normalfont\itshape}}\makeatother
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\vertx}{\operatorname{vert}}
+\newcommand{\relint}{\operatorname{relint}}
+\newcommand{\card}{\#}
+
+\title[Hadwiger illumination of three- and four-level polytopes]{Four-Level Polytopes Without Triangular Two-Faces and All Three-Level 3D Polytopes Satisfy Hadwiger's (1957) Illumination Conjecture}
+\author{Dave Goel}
+\subjclass[2020]{Primary 52A20; Secondary 52B11, 52C17, 05C70}
+\keywords{Hadwiger illumination conjecture, illumination number, three-level polytope, four-level polytope, vertex-generated polytope, simultaneous illumination, parallelotope, zonotope}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25725045}{December 28, 2026, 18:10 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/HXXWC.KZGDH}{mathpreprints.org/HXXWC.KZGDH}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+Hadwiger's illumination conjecture asserts that every $d$-dimensional convex body can be illuminated by at most $2^d$ directions, with equality only for parallelotopes. We call a polytope $k$-level if the distances from its vertices to each facet hyperplane take at most $k$ values. First, we prove Hadwiger's illumination conjecture with its equality characterization for every four-level $d$-polytope without triangular two-faces; for an arbitrary affine function taking $m$ vertex values on a polytope without triangular two-faces, we prove the sharp bound that each extreme face has codimension at most $m-1$, and in a putative nonparallelotope needing $2^d$ lights the impossibility of sharing a light with a projected corner forces a half-width gap at every unpaired facet. Second, allowing triangular two-faces at three levels, we prove that every three-level $d$-polytope ($d\ge 2$) other than a parallelotope has illumination number at most $3\cdot 2^{d-2} + T/2$, where $T$ counts its triangular two-faces, strictly for $T>0$ and sharply for $T=0$; this settles Hadwiger's conjecture with equality through $T\le 2^{d-1}$ triangles and, via an unconditional grid obstruction in dimension three, proves that seven directions suffice for every three-level $3$-polytope other than a parallelotope regardless of triangle count. Third, we classify all vertex-generated three-level polytopes via a two-face test as affine products of segments, one specific pentagon, and diagonal cube quotients, determine their exact illumination numbers, prove a splitting theorem when triangles and quadrilaterals with unequal parallel sides are absent, and establish Hadwiger's bound with equality when the vertex compatibility graph admits a transitive orientation after removing an independent set. Finally, we prove the simultaneous illumination machinery behind these arguments: the open orthants of any two bases pair bijectively with nonempty intersections, so any two parallelotopes share $2^d$ optimal lights, and we determine two sharp restricted maxima for Martini and Soltan's simultaneous illumination problem for families of polytopes with prescribed vertex counts between $d+1$ and $3\cdot 2^{d-2}$ in dimension $d\ge 3$.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/HXXWC.KZGDH}{mathpreprints.org/HXXWC.KZGDH} and \href{https://github.com/david44hello/paper_hadwiger_illumination_few_level_polytopes/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-28, 18:10 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25725045}{doi:10.5281/zenodo.25725045} (latest \href{https://doi.org/10.5281/zenodo.25725044}{25725044}) \textperiodcentered{} \href{https://github.com/david44hello/paper_hadwiger_illumination_few_level_polytopes/tree/v1}{GitHub v1}
+\end{itemize}}
+\footnotetext[2]{\raggedright \mathchardef\UrlBigBreakPenalty=10000 \renewcommand{\UrlFont}{\ttfamily\scriptsize}Lean source link (when available): \url{https://github.com/david44hello/paper_hadwiger_illumination_few_level_polytopes/tree/main/lean}}
+\setcounter{footnote}{2}
+
+\section{Introduction and main results}\label{sec:intro}
+
+A \emph{convex body} $K$ in $\R^d$, $d\ge 1$, is a compact convex set with nonempty interior. A nonzero vector $v$ \emph{illuminates} (or \emph{serves}) a boundary point $x\in\partial K$ if $x+sv\in U=\operatorname{int} K$ for some $s>0$; we also call $v$ a \emph{light}. For $Y\subseteq\partial K$, denote by $m(Y)$ the minimum number of directions illuminating $Y$, and write $I(K)=m(\partial K)$ for the \emph{illumination number} of $K$. We work in affine hulls when considering faces or factors, and count a point as a zero-dimensional parallelotope with illumination number $1$. A \emph{parallelotope} (or \emph{box}) is an invertible affine image of the cube $[0,1]^d$.
+
+Hadwiger \cite{H} asked in 1957 whether every convex body in $\R^d$ can be covered by at most $2^d$ translates of its interior, Gohberg and Markus \cite{GM} posed the equivalent question for smaller homothetic copies, and Boltyanski \cite{Bo} proved that the minimum number of such copies equals $I(K)$. The \emph{Hadwiger illumination conjecture} asserts that $I(K)\le 2^d$ for every $d$-dimensional convex body $K$, with equality precisely for parallelotopes. Levi \cite{L} settled dimension two, Aiger, Har-Peled and \v{Z}u\v{z}i\'c \cite{AHZ} recently proved the bound $I(K)\le 8$ in dimension three, Gorodzha \cite{Go} proved the sharp bound $2^d$ with its equality case for fractional illumination in every dimension, and Korsky \cite{Ko} proved $I(K)\le Cd\,2^d$ with an absolute constant $C$.
+
+This paper establishes Hadwiger's illumination conjecture, together with its equality characterization and related structural and simultaneous illumination theorems, for classes of polytopes whose vertices occupy few parallel hyperplanes relative to each facet. Let $K\subset\R^d$ be a full-dimensional polytope with vertex set $V(K)=\vertx K$. For each facet of $K$, its \emph{facet slack} is the affine function vanishing on that facet and having range $[0,1]$ on $K$ (equivalently, any nonnegative affine function vanishing precisely on that facet, up to positive scaling). We call $K$ \emph{$k$-level} (in particular, \emph{three-level} or \emph{four-level}) if every facet slack takes at most $k$ distinct values on $V(K)$. We include a polytope among its own faces, so in dimension two a polygon counts as its own two-face.
+
+\subsection*{Four-level polytopes without triangular two-faces}
+Our first main theorem proves Hadwiger's illumination conjecture with equality for every four-level polytope without triangular two-faces, with no simplicity, degree, or lower-dimensional conjecture assumption.
+
+\begin{theorem}\label{thm:four-level}
+Let $K$ be a four-level $d$-polytope, $d\ge 1$, with no triangular two-face. Then $I(K)\le 2^d$, with equality precisely for parallelotopes.
+\end{theorem}
+
+The proof relies on a general dimension bound for arbitrary affine functions (which we also call \emph{heights}) on polytopes without triangular two-faces, where the number of values is unrestricted. For an affine function on $K$, its \emph{extreme faces} are the faces where it attains its minimum and maximum on $K$.
+
+\begin{theorem}\label{thm:height}
+Let $K$ be a polytope without triangular two-faces. If an affine function takes exactly $m$ distinct values on the vertices of $K$, then each of its two extreme faces has codimension at most $m-1$. The faces coincide for a constant function.
+\end{theorem}
+
+The sum of $r$ coordinates on a unit cube attains equality at both ends for $m=r+1$. For Theorem~\ref{thm:four-level}, when a facet has an opposite face $C$ of codimension at least two, projecting along the direction space of $C$ reduces the section at the next original vertex level from $C$ to a segment or polygon. Lifting lights from that section and sharing one direction with the image of $C$ forces a half-width gap at every unpaired facet in a putative counterexample, which is then ruled out in both quotient dimensions.
+
+\subsection*{Three-level polytopes with triangular two-faces and dimension three}
+Next we drop the exclusion of triangular two-faces at three levels. For a $d$-polytope $K$, let $T_K$ denote the number of triangular two-faces of $K$ (counting a triangle itself when $d=2$).
+
+\begin{theorem}\label{thm:budget}
+For every three-level $d$-polytope $K$ of dimension $d\ge 2$ other than a parallelotope,
+\[
+ I(K)\le 3\cdot 2^{d-2}+\tfrac{1}{2}T_K.
+\]
+The inequality is strict whenever $T_K>0$, and the bound is sharp for $T_K=0$.
+\end{theorem}
+
+In dimension three we remove the restriction on $T_K$ completely.
+
+\begin{theorem}\label{thm:three}
+Every three-level polytope of dimension three other than a parallelotope can be illuminated by at most seven directions.
+\end{theorem}
+
+Combining Theorems~\ref{thm:budget} and~\ref{thm:three} yields Hadwiger's conjecture with equality whenever $T_K\le 2^{d-1}$ or $d=3$.
+
+\begin{corollary}\label{cor:budget-hadwiger}
+For every three-level polytope $K$ of dimension $d\ge 2$ with $T_K\le 2^{d-1}$ or $d=3$, one has $I(K)\le 2^d$, with equality precisely for parallelotopes.
+\end{corollary}
+
+The strictness in Theorem~\ref{thm:budget} includes the endpoint $T_K=2^{d-1}$. At $T_K=0$, sharpness is attained by a regular hexagon times $d-2$ segments (compare Theorem~\ref{thm:count} below and Boltyanski and Martini \cite[p.~315, case~(ii)]{BM}). In dimension three, the sharp seven-direction example is a cube with one corner removed by a plane through its three neighbors, which is three-level and retains seven pairwise antipodal vertices (see Wu \cite[p.~2]{W}).
+
+\subsection*{Vertex-generated three-level polytopes, polygon splitting, and transitive orientations}
+For a subset $Y\subseteq\R^d$, write $K+Y=\bigcup_{y\in Y}(K+y)$ and $\conv Y$ for its convex hull. Following Artstein-Avidan, Falah and Slomka \cite{AFS}, a polytope $K$ is \emph{vertex generated} if $K+V(K)=2K$, that is, every point of $K$ is the midpoint of a vertex and a point of $K$. Define the pentagon $H$ and the diagonal cube quotients $Z_k$ by
+\[
+ H=\conv\bigl([0,1]^2\cup\{(-1/2,1/2)\}\bigr),\qquad
+ Z_k=\text{image of }[0,1]^k\text{ in }\R^k/\R(1,\ldots,1)\quad(k\ge 3).
+\]
+For three-level polytopes, vertex generation is completely characterized by a two-face test and yields an exact affine product classification.
+
+\begin{theorem}\label{thm:classification}
+For a three-level polytope $K$ the following are equivalent.
+\begin{enumerate}
+\item $K$ is vertex generated.
+\item Every two-dimensional face of $K$ is vertex generated.
+\item Every two-dimensional face of $K$ is affinely equivalent to a square, $H$, or $Z_3$.
+\item For some integers $a,b,r\ge 0$ with $a+b+r\ge 1$ and $k_1,\ldots,k_r\ge 3$, $K$ is affinely equivalent to
+\[
+ [0,1]^a\times H^b\times\prod_{\ell=1}^r Z_{k_\ell}.
+\]
+\end{enumerate}
+Every product displayed above with $a+b+r\ge 1$ is three-level.
+\end{theorem}
+
+Two points of $K$ are \emph{antipodal} if they belong to opposite parallel supporting hyperplanes of $K$. Such points cannot share a light. For the vertex-generated three-level class we determine the exact illumination numbers and maximum pairwise antipodal cardinalities without assuming general product multiplicativity.
+
+\begin{theorem}\label{thm:count}
+For every $d$-dimensional product $K$ as in Theorem~\ref{thm:classification} (where $d=a+2b+\sum_{\ell=1}^r(k_\ell-1)$), the maximum cardinality of a pairwise antipodal set in $K$ equals
+\[
+ I(K)=2^a 3^b\prod_{\ell=1}^r\binom{k_\ell}{\lfloor k_\ell/2\rfloor}.
+\]
+Except for parallelotopes, $I(K)\le 3\cdot 2^{d-2}$, with equality precisely for a single factor $H$, $Z_3$, or $Z_4$ times any number of segments.
+\end{theorem}
+
+The main geometric step behind Theorem~\ref{thm:classification} is a broader factorization theorem that does not require vertex generation.
+
+\begin{theorem}\label{thm:strong}
+Let $K$ be a three-level $d$-polytope. Suppose every two-face of $K$ whose vertices lie on two parallel lines is a parallelogram. Then $K$ is affinely equivalent to a product of segments, three-level polygons, and $Z_k$ with $k\ge 3$. More precisely, every two-face lacking central symmetry splits off as a Cartesian factor up to affine equivalence. Consequently $I(K)\le 2^d$ with equality precisely for parallelotopes, and otherwise $I(K)\le 3\cdot 2^{d-2}$.
+\end{theorem}
+
+The hypothesis of Theorem~\ref{thm:strong} excludes triangles and quadrilaterals with unequal parallel sides, while permitting quadrilaterals with no parallel sides. Note that Theorem~\ref{thm:four-level} (already in the three-level case) drops the exclusion of quadrilaterals with unequal parallel sides for the illumination conclusion, while retaining the exclusion of triangles and making no factorization claim.
+
+We also give a graph-theoretic criterion at three levels in place of a face condition. For a finite subset $Y\subseteq\partial K$, its \emph{compatibility graph} joins two distinct points of $Y$ when a single direction illuminates both; a subset is \emph{independent} if no two of its points share an edge (equivalently, are illuminated by a common direction). A \emph{transitive orientation} of a graph is an orientation in which $i\to j$ and $j\to k$ imply $i\to k$. Write $|\cdot|$ for $d$-dimensional volume and $\sqcup$ for disjoint union.
+
+\begin{theorem}\label{thm:light}
+Suppose $K$ is a three-level $d$-polytope and $Y=Q\sqcup P$ is a finite subset of $\partial K$, where $Q$ is independent in the compatibility graph, $P\subseteq V(K)$, and the compatibility graph on $P$ admits a transitive orientation. Then
+\[
+ m(Y)\le\frac{|K+Y|}{|K|}\le 2^d.
+\]
+Moreover, $m(Y)=2^d$ holds if and only if $K$ is a parallelotope and $V(K)\subseteq Y$. In particular, Hadwiger's illumination conjecture with its equality characterization holds for $K$ if the compatibility graph on $V(K)$ admits a transitive orientation after deletion of an independent set.
+\end{theorem}
+
+Either part $Q$ or $P$ may be empty, and $Q$ may contain arbitrary boundary points. We prove the first inequality even with normalized volume replaced by the least mass majorizing the translates of any interior Borel probability measure. When $m(Y)=2^d$, covering $2K$ forces $V(K)\subseteq Y$, applying the bound again to $V(K)$ forces vertex generation, and Theorems~\ref{thm:classification} and~\ref{thm:count} then yield rigidity.
+
+\subsection*{Simultaneous illumination and orthant matching}
+For convex bodies $K_1,\ldots,K_m\subset\R^d$, write $I(K_1,\ldots,K_m)$ for the minimum number of directions that illuminate every boundary $\partial K_i$ simultaneously, with each body illuminated separately and no shadowing among the bodies; positions are immaterial. Martini and Soltan \cite[\S8, p.~140]{MS} asked for the least universal bound $b(m,d)$ on $I(K_1,\ldots,K_m)$ over all $m$-tuples of convex bodies in $\R^d$ (distinct from their subsequent question about exterior point sources).
+
+An \emph{open orthant} in given linear coordinates on $\R^d$ consists of all vectors with one prescribed list of strict signs. In the edge coordinates of a parallelotope, each vertex requires a direction from its own open orthant, and any one direction per orthant suffices. The following orthant-matching theorem both settles simultaneous illumination for two parallelotopes and supplies a key tool in our proofs of Theorems~\ref{thm:four-level} and~\ref{thm:budget}.
+
+\begin{theorem}\label{thm:bases}
+In dimension $d\ge 1$, the open orthants of any two linear coordinate systems can be paired bijectively so that paired orthants intersect. The pairing can be chosen to respect opposites (pairing $-O$ with $-O'$ whenever $O$ pairs with $O'$). In particular, any two parallelotopes in $\R^d$ are simultaneously illuminated by $2^d$ directions occurring in opposite pairs.
+\end{theorem}
+
+In sharp contrast to two parallelotopes, prescribing vertex counts up to $3\cdot 2^{d-2}$ gives two exact maxima for simultaneous illumination.
+
+\begin{theorem}\label{thm:maxima}
+Let $d\ge 3$, $m\ge 1$, and let $N_1,\ldots,N_m$ be integers with $d+1\le N_i\le 3\cdot 2^{d-2}$ for all $i$. Over full-dimensional $d$-polytopes $P_i$ with $N_i$ vertices and a $d$-dimensional parallelotope $Q$,
+\[
+ \max I(P_1,\ldots,P_m)=\sum_{i=1}^m N_i,\qquad
+ \max I(Q,P_1,\ldots,P_m)=2^d+\sum_{i=1}^m N_i-(d+1).
+\]
+The same polytopes $P_1,\ldots,P_m$ attain both maxima with a suitable parallelotope $Q$.
+\end{theorem}
+
+Thus adding one parallelotope increases the maximum by $2^d-d-1$ only once regardless of $m$, because all copies together can use only $d+1$ open orthants of $Q$. In particular, for $m\ge 2$ and $d\ge 3$,
+\[
+ b(m,d)\ge\max\bigl\{3m\cdot 2^{d-2},\,2^d+3(m-1)2^{d-2}-(d+1)\bigr\}.
+\]
+Each $b(m,d)$ is finite: normalizing a maximum-volume inscribed simplex of a body to a fixed simplex centered at the origin forces every barycentric coordinate of every point of the body to have absolute value at most $1$ (by replacing the corresponding vertex), so fixed concentric balls sandwich the body; a sufficiently fine finite net on the unit sphere illuminates every such body uniformly, and undoing the linear change separately for each body and concatenating bounds $b(m,d)$. Subadditivity then gives existence of $\lim_{m\to\infty} b(m,d)/m$ (splitting into blocks of size $k$ and a bounded remainder bounds the limit superior by $b(k,d)/k$), so for every $d\ge 3$ Theorem~\ref{thm:maxima} implies $\lim_{m\to\infty} b(m,d)/m\ge 3\cdot 2^{d-2}$.
+
+Already for a box and a five-vertex polytope in $\R^3$, nine directions can be necessary; in Section~\ref{sec:simultaneous} we also give a five-vertex $3$-polytope achieving this with strict antipodality, as well as orthant-matching results for free joins, prisms, and planar products. Applying Theorem~\ref{thm:bases} to a single convex body whose extreme points lie on three parallel hyperplanes gives the following section theorem (here a \emph{facet} of a $(p+1)$-dimensional convex body $K$ is a $p$-dimensional exposed face $B$ cut out by a supporting hyperplane, its \emph{opposite parallel supporting face} $C$ is the face exposed by the parallel supporting hyperplane on the opposite side of $K$, and \emph{horizontal} means parallel to $\operatorname{aff} B$).
+
+\begin{theorem}\label{thm:sections}
+Let $K$ be a convex body of dimension $p+1$, $p\ge 1$, with a facet $B$ and opposite parallel supporting face $C$, and let $M$ be the full section of $K$ by a parallel hyperplane strictly between the two supports. Suppose all extreme points of $K$ lie in $B\cup M\cup C$, and suppose that for each of $B$ and $M$ there exist horizontal linear coordinates in which \emph{every} choice of one direction per open orthant illuminates that section in its affine hull (the coordinates may differ). Assume $I(C)\le 2^{\dim C}$ in its affine hull with equality only for parallelotopes. Then $I(K)\le 2^{p+1}$, with equality precisely for parallelotopes.
+\end{theorem}
+
+For example, either horizontal section $B$ or $M$ may be a Minkowski sum with a full-dimensional parallelotope in its plane. We also prove in Section~\ref{sec:simultaneous} that $2^{p+1}-1$ directions suffice when $C$ is a point and the ordinary illumination bound with equality characterization holds for $B$ and $M$, without the orthant hypothesis.
+
+\paragraph{Context and scope.}
+Artstein-Avidan, Falah and Slomka \cite{AFS} introduced vertex-generated polytopes, proving minimal vertex bounds \cite[Lemma~2.1]{AFS}, inheritance on faces \cite[Lemma~2.2]{AFS}, a facet test for centrally symmetric polytopes \cite[Lemma~5.1]{AFS}, and that all zonotopes are vertex generated \cite[Corollary~1.3]{AFS}; our Theorem~\ref{thm:classification} gives a two-face test without symmetry under the three-level hypothesis. Shephard \cite[p.~1206]{S} recalls the classical characterization of zonotopes by central symmetry of their two-faces, whose projection argument we include in Section~\ref{sec:factors}. Boltyanski and Martini \cite[pp.~314--315]{BM} credit Martini for the $3\cdot 2^{d-2}$ bound on belt polytopes other than parallelotopes and classify equality among belt bodies in dimension at least three, which already includes the prisms over the regular hexagon and the parallelogramic dodecahedron ($Z_3\times[0,1]^{d-2}$ and $Z_4\times[0,1]^{d-3}$). Lemmens and White \cite[Theorem~3.2]{LW} determined $I(Z_k)$ as the illumination number of the variation norm ball, citing the symmetric-chain decomposition of de Bruijn, van Ebbenhorst Tengbergen and Kruyswijk \cite{dB} (see \cite[Theorem~4.5]{LW}); we identify $Z_k$ in quotient coordinates and include the short symmetric-chain induction to exhibit matching antipodal and illumination certificates for products. For Theorem~\ref{thm:three}, we use the ten-point bound in dimension three from \cite[Corollary~1.4]{D} together with a middle-plane grid obstruction; in dimension three, Wu \cite[Theorem~1.1]{W} proves that every three-dimensional convex body containing five pairwise antipodal points is a parallelepiped or can be illuminated by at most seven directions, and gives the sharp seven-corner cropped-cube example on \cite[p.~2]{W}.
+
+The general Hadwiger illumination conjecture, the three-level illumination conjecture for $T_K>2^{d-1}$ in dimensions $d\ge 4$, the general unrestricted value of $b(m,d)$, and general product multiplicativity of $I(K)$ remain open.
+
+\section{Preliminaries on illumination, tilting, and first-layer transfer}\label{sec:prelim}
+
+We collect five short tools used repeatedly in the proofs below. For a convex body $K$ and a point $x\in K$, write $L_K(x)$ for the open convex cone of directions $v$ in the direction space of $K$ such that $x+sv\in\relint K$ for some $s>0$. Thus $L_K(x)$ is the union of the positive dilates of $\relint K-x$; it is the whole direction space if $x\in\relint K$, and for $x\in\partial K$ it consists precisely of the vectors pairing strictly negatively with every nonzero outward supporting normal at $x$ (by separating the ray from $\relint K$ if they are disjoint). For a polytope, it suffices to test the incident outward facet normals, or equivalently to require that the linear part of every incident facet slack be strictly positive on $v$.
+
+Every point of a finite-dimensional convex body is a finite convex combination of extreme points (a nonextreme point lies on a chord with boundary endpoints, and one proceeds by induction in proper supporting faces). A light illuminating a point $x$ occurring with positive coefficient $\alpha$ in a convex combination also illuminates the combination, by scaling the step by $\alpha$. Thus serving all extreme points (for a polytope, all vertices) suffices to illuminate the whole body.
+
+Two distinct boundary points $x,y\in\partial K$ share a light (are \emph{compatible}) if and only if $(U+x)\cap(U+y)\ne\varnothing$, where $U=\operatorname{int} K$. Indeed, shortening a common step gives an intersection point, and subtracting $x+y$ from an intersection point gives a common light. By hyperplane separation, incompatibility is equivalent to antipodality: a separating functional places $U+x$ and $U+y$ on opposite sides precisely when its values at $x$ and $y$ differ by its full width on $K$.
+
+\begin{lemma}\label{lem:poly3}
+Every convex polygon other than a parallelogram can be illuminated by at most three directions.
+\end{lemma}
+\begin{proof}
+Partition the cyclic list of exterior turning angles of the polygon into a minimum number of consecutive blocks, each having sum strictly below $\pi$. The outward side normals incident to the vertices of a single block lie in an open arc of length less than $\pi$, so a single vector points strictly inward at every vertex of that block. If at least four blocks are needed, the sum of every adjacent pair of blocks is at least $\pi$. Since the total sum of exterior angles is $2\pi$, there must be exactly four blocks with every adjacent pair summing to $\pi$. Any block containing two or more angles could be split into two nonempty pieces and merged into its two neighbors, reducing the number of blocks. Hence all four blocks are singletons and opposite sides are parallel.
+\end{proof}
+
+\begin{lemma}\label{lem:tilt}
+Let $K$ be a convex body and $A\subseteq\partial K$ a nonempty exposed face. Any finite list of directions serving $A$ in its own affine hull can be tilted to serve $A$ in $K$, while retaining coverage in $K$ of any compact subset of $\partial K$ already served by the list.
+\end{lemma}
+\begin{proof}
+Fix $a_0\in A$ and $w\in\operatorname{int} K$, and replace each direction $v$ in the list by $v+\varepsilon(w-a_0)$ (using $v=0$ when $A$ is a point). If $x\in A$ and $x+\tau v\in\relint A$ for some $\tau>0$, then setting $s=\tau\varepsilon$ gives
+\[
+ x+\tau\bigl(v+\varepsilon(w-a_0)\bigr)
+ =(1-s)\left[a_0+\frac{x+\tau v-a_0}{1-s}\right]+sw.
+\]
+For all sufficiently small $\varepsilon>0$ the bracket remains in $A$, also for points of $A$ near $x$, so the right-hand side lies in $\operatorname{int} K$. Strict interiority for points already served in $K$ also persists locally, and compactness yields a single $\varepsilon>0$ working everywhere.
+\end{proof}
+
+\begin{lemma}\label{lem:corner}
+Let $K$ be a convex body in $\R^p$, $p\ge 1$, that is illuminated by every choice of one direction in each open orthant of fixed linear coordinates. Then $2^p-1$ directions suffice unless $K$ coincides with its coordinate bounding box. In particular, the hypothesis holds for any Minkowski sum of a full-dimensional coordinate box and a nonempty compact convex set.
+\end{lemma}
+\begin{proof}
+The hypothesis means that each boundary point $x\in\partial K$ is served by an entire open orthant (otherwise one could pick a failing vector in every open orthant). Equivalently, all nonzero outward normals at $x$ lie in the opposite closed orthant (letting one coordinate of the direction dominate gives necessity, and strict negativity on nonzero normals gives sufficiency). For a Minkowski sum of a box and a compact convex set, decomposing $x$ into summands shows that every supporting normal at $x$ also supports the box at its summand, giving the property.
+
+Normalize the coordinate bounding box of $K$ to $[0,1]^p$. Unless $K=[0,1]^p$, some corner is missing by convexity, say $(1,\ldots,1)$ after reflections. Set $\delta=\min_{x\in K}\max_i(1-x_i)>0$. Omit the all-negative orthant; for each $i\in\{1,\ldots,p\}$ take the vector with $i$-th component $\varepsilon$ and all others $-1$, where $0<\varepsilon<\delta$, and complete the list arbitrarily in the other retained orthants. Only points $x\in\partial K$ whose outward normals are all nonnegative need to be checked. Pick $i$ with $1-x_i\ge\delta$. Failure of the $i$-th vector at $x$ gives a nonzero outward normal $w$ at $x$ with $\varepsilon w_i\ge\sum_{j\ne i}w_j$, hence $w_i>0$. Comparing with a point $y\in K$ satisfying $y_i=1$ yields
+\[
+ \delta w_i\le (1-x_i)w_i\le\sum_{j\ne i}w_j(x_j-y_j)\le\varepsilon w_i,
+\]
+a contradiction.
+\end{proof}
+
+\begin{lemma}\label{lem:rigidity}
+Let $K$ be a convex body with opposite parallel supporting facets $B$ and $C$. If $B$ and $C$ are parallelotopes and every pair of distinct vertices within $B$, and likewise every pair of distinct vertices within $C$, is antipodal in $K$, then $K$ is a parallelotope.
+\end{lemma}
+\begin{proof}
+Place $B$ as the unit cube $[0,1]^{d-1}\times\{0\}$ at height zero and $C$ at height one. For the origin and each of its coordinate neighbors in $B$, antipodality in $K$ supplies an affine function of range $[0,1]$ on $K$ taking values $0$ and $1$ at those two vertices respectively. On $B$, this function equals the corresponding coordinate, as is seen by testing the other coordinate unit vectors and their sums with the given neighbor. Using these $d-1$ functions as horizontal coordinates together with the height places $K$ inside the unit prism $[0,1]^d$. Thus $C$ has at most the horizontal volume of $B$. Reversing the roles of $B$ and $C$ gives the reverse inequality, since an affine change of coordinates scales parallel $(d-1)$-volumes by the same factor. Hence $C$ fills the opposite face of the prism by closedness and convexity, and the two parallel cubes span the entire prism.
+\end{proof}
+
+\begin{lemma}\label{lem:first}
+Let $K$ be a polytope and let $A$ be the minimizing face of a nonconstant affine height $t$ on $K$, normalized to $t=0$ on $A$.
+\begin{enumerate}
+\item If every strictly descending edge path from a vertex $x$ with $0<t(x)<\max_K t$, continued to $A$, ends at the same vertex $u\in A$, then every affine functional maximized on $K$ at $x$ restricts on $A$ to a functional maximized at $u$. In particular, when $A$ is a facet, every relative light serving $u$ in $A$ illuminates $x$ in $K$.
+\item If $K$ has no triangular two-face and $x$ is a vertex at the first positive vertex height above $A$, then there is a unique descending edge from $x$, ending at some $u\in A$, so the conclusion of~(1) holds.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For~(1), let $g$ be a nonzero affine functional maximized on $K$ at $x$. We claim some strictly descending edge path from $x$ terminates at a maximizer of $g$ on $A$. Starting at $x$, which maximizes $g-\lambda t$ for $\lambda=0$, increase $\lambda$ to the first value where a lower vertex ties the maximum (allowing an immediate tie). Until that tie no higher or equally high vertex can overtake the current one, and a tie must occur because $V(K)$ is finite and for large $\lambda$ only $A$ maximizes $g-\lambda t$. In the maximizing face at the tie, some descending edge leaves the current vertex, since incident edge vectors generate its tangent cone. Moving along that edge and repeating terminates in $A$, where $g-\lambda t$ agrees with $g$. By hypothesis the endpoint is $u$, so $g$ is maximized on $A$ at $u$. When $A$ is a facet and $0<t(x)<\max_K t$, the horizontal restriction of $g$ is nonzero because an intermediate hyperplane cannot support $K$; hence any relative light at $u$ in $A$ pairs strictly negatively with $g$, so it illuminates $x$ in $K$.
+
+For~(2), at least one edge from $x$ descends because incident edge directions generate the tangent cone at $x$, and at the first positive height every descending edge terminates in $A$. Cut $K$ near $x$ by a transverse hyperplane to form the vertex figure at $x$. Its vertices corresponding to descending edges are precisely those below height $t(x)$; from each such vertex a decreasing edge path in the vertex figure reaches its minimum face, whose graph is connected, so these vertices induce a connected subgraph. If there were two descending edges from $x$, there would be two adjacent vertices in this subgraph, giving a two-face of $K$ containing two edges from $x$ to distinct vertices of $A$. Those two vertices of $A$ are joined by the supporting edge cut out by $A$ on that two-face, forming a triangle, a contradiction. Thus there is a unique descending edge $xu$ to $A$, and~(1) applies. (Equivalently, expressing $a-x$ for any $a\in A$ as a nonnegative combination of incident edge vectors at $x$ forces coefficient at least $1$ on $u-x$ by height, so $a-u$ lies in the tangent cone at $x$.)
+\end{proof}
+
+\section{Orthant matching and simultaneous illumination}\label{sec:simultaneous}
+
+In this section we prove Theorems~\ref{thm:bases}, \ref{thm:maxima}, and~\ref{thm:sections}, together with the matching lemmas for free joins, prisms, and planar products, and the direct three-level triangle-free consequence.
+
+\subsection{Orthant matching of two bases and affinely independent sets}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bases}]
+Let $A_1,\ldots,A_d$ and $B_1,\ldots,B_d$ be the two bases of linear forms on $\R^d$. Call their sign patterns in $\{-1,+1\}^d$ rows and columns respectively. We argue by induction on $d$. For $d=1$ the two open rays pair with themselves. If some $A_i$ and $B_j$ are proportional, omit them and restrict the remaining forms to their common kernel, where they form two bases. Pair by induction, choose opposite realizing vectors for opposite pairs, and perturb each vector transversely in both directions across the kernel to realize both signs of the omitted forms.
+
+Assume now that no pair $A_i,B_j$ is proportional. Fix $i$ and choose $j$ such that the coefficient of $B_j$ in $A_i$ and the coefficient of $A_i$ in $B_j$ are both nonzero; this exists because the sum over $j$ of the products of these two coefficients equals $1$. On either $\ker A_i$ or $\ker B_j$, the two lists omitting $i$ and $j$ respectively restrict to bases. Denote the reduced row and column sign patterns in $\{-1,+1\}^{d-1}$ by $r$ and $c$.
+
+In $\ker A_i$, induction yields a bijection $\phi$ from reduced rows to reduced columns. For each pair, perturb a realizing vector within $\ker A_i$ so that $B_j$ has a nonzero sign $\alpha(r)$, choosing opposite vectors for opposite reduced patterns. Perturbing transversely across $\ker A_i$ in both ways shows that either full row over $r$ intersects the full column $(\phi(r),\alpha(r))$. Dually, applying induction in $\ker B_j$ gives a bijection $\psi$ from reduced columns to reduced rows and signs $\beta(c)$ (respecting opposites) such that either full column over $c$ intersects the full row $(\psi(c),\beta(c))$.
+
+Reserve the full rows $(\psi(c),\beta(c))$, one over each reduced row since $\psi$ is bijective. Assign the other full row over each $r$ to the full column $(\phi(r),\alpha(r))$, using exactly one full column over each reduced column. Assign each remaining full column over $c$ to its reserved full row $(\psi(c),\beta(c))$. This yields the desired bijection respecting opposites. Choosing opposite vectors in opposite paired orthant intersections illuminates both parallelotopes simultaneously using $2^d$ directions.
+\end{proof}
+
+For a convex body $K$ and a finite subset $X\subset K$, call a sign pattern \emph{available} at $x\in X$ (relative to a given basis of linear forms on the direction space of $K$) if its open orthant meets $L_K(x)$. Say $X$ \emph{admits a matching} in $K$ if for every basis of linear forms on the direction space of $K$ one can assign distinct available sign patterns to the points of $X$. A singleton in its own affine hull uses the unique empty pattern.
+
+Recall the short proof of Hall's marriage criterion in this setting: in a maximum-size partial assignment of distinct available patterns to $X$, start from an unassigned point and follow all available patterns, then their assigned owners, and repeat. No unassigned pattern can be reached, since switching along a shortest alternating path would enlarge the assignment. Hence the reached points form a deficient set $S\subseteq X$ whose union of available patterns $W$ satisfies $\card W<\card S$.
+
+\begin{lemma}\label{lem:tree}
+Any affinely independent subset $X$ of a convex body $K$ admits a matching in $K$.
+\end{lemma}
+\begin{proof}
+Equip $\{-1,+1\}^d$ with the hypercube graph joining sign patterns that differ in a single coordinate. At any $x\in X$, the available patterns induce a connected subgraph: any two realizing vectors in the open convex cone $L_K(x)$ can be joined by a polygonal path in $L_K(x)$ avoiding all intersections of two coordinate hyperplanes (by perturbing an intermediate vertex), and such a path changes one sign at a time.
+
+Suppose a matching fails in some basis of linear forms. By Hall's criterion, take a minimal nonempty deficient set $S\subseteq X$ with available pattern union $W$ satisfying $\card W<\card S$. Then $W$ is connected, for otherwise each point of $S$ contributes to a single component and some component would yield a smaller deficient set. If some coordinate sign is constant on $W$, then all points of $S$ lie on the same supporting hyperplane of that coordinate: from any $x\in S$, every vector into $\relint K$ has that weak sign (by approximation by generic vectors in $L_K(x)$). Therefore at least $\dim\operatorname{aff} S$ coordinates vary on $W$. Any spanning tree of $W$ changes each varying coordinate at least once, so $\card W\ge 1+\dim\operatorname{aff} S=\card S$, a contradiction.
+\end{proof}
+
+\subsection{Many antipodal points on a projected chain and Theorem~\ref{thm:maxima}}
+
+\begin{lemma}\label{lem:lift}
+For every $d\ge 2$ there exist $3\cdot 2^{d-2}$ pairwise antipodal points in their full-dimensional convex hull in $\R^d$, all projecting onto distinct points of the parabola $(t,t^2)$.
+\end{lemma}
+\begin{proof}
+For $v\in\{0,1\}^{d-2}$, set $w_j=\varepsilon\,100^{-j}$ for $j=1,\ldots,d-2$ and $r(v)=\sum_{j=1}^{d-2} w_j v_j$, with $\varepsilon>0$ sufficiently small. Take the $3\cdot 2^{d-2}$ points $(v,t,t^2)\in\R^{d-2}\times\R^2$ with
+\[
+ t=t_a(r)=-1+r,\qquad t=t_b(r)=5r,\qquad t=t_c(r)=1+r/2,\qquad r=r(v).
+\]
+The first differing digit dominates later terms and the three ranges are disjoint, so all $3\cdot 2^{d-2}$ values of $t$ are distinct. Each point is exposed in the planar projection $(t,t^2)$, and the points span $\R^d$ because their first $d-2$ coordinates span the cube and a single fiber spans a plane. Two points with different binary vectors $v\ne v'$ are antipodal via any differing coordinate of $v$.
+
+Fix $v$ and put $r_0=r(v)$. For each ordered pair $(i,j)$ in the table below, we construct an affine functional maximized at group $i$ over $v$ and minimized at group $j$ over $v$. Choose $q$ so that $F_k(r)=t_k(r)^2-q t_k(r)$ for $k\in\{i,j\}$ have equal derivatives $D$ at $r_0$; this determines $q$ continuously since the speeds $t_k'$ are distinct. The table lists $q(0)$, $(F_a,F_b,F_c)(0)$, the squared speeds, and a constant $L$:
+\[
+\begin{array}{cc|c|c|cc|c}
+ i&j&q(0)&(F_a,F_b,F_c)(0)&(t_i')^2&(t_j')^2&L\\ \hline
+ a&b&1/2&(3/2,0,1/2)&1&25&2\\
+ c&b&-2/9&(7/9,0,11/9)&1/4&25&1\\
+ c&a&-6&(-5,0,7)&1/4&1&1/2
+\end{array}
+\]
+Extend $r$ linearly to $\R^{d-2}$ and set
+\[
+ H_v(x)=\sum_{k:v_k=0} w_k^2 x_k+\sum_{k:v_k=1} w_k^2(1-x_k).
+\]
+On ambient coordinates $(x,t,s)\in\R^{d-2}\times\R\times\R$, consider the affine functional
+\[
+ s-qt-D(r(x)-r_0)-L H_v(x).
+\]
+For sufficiently small $\varepsilon>0$, its values on the three groups remain strictly ordered as in the table, since for fixed $d$ there are finitely many choices and the inequalities are strict in the limit $\varepsilon\to 0$. For $k\in\{i,j\}$, the exact difference between the value over $v'\ne v$ and the value over $v$ within group $k$ is
+\[
+ (t_k')^2\delta^2-L H_v(v'),\qquad \delta=r(v')-r(v).
+\]
+If $l$ is the first coordinate where $v'$ and $v$ differ, then
+\[
+ \tfrac{98}{99}w_l\le|\delta|\le\tfrac{100}{99}w_l,\qquad
+ w_l^2\le H_v(v')\le\tfrac{10000}{9999}w_l^2,
+\]
+whence $3/4<H_v(v')/\delta^2<5/4$. In each row of the table, $[3L/4,5L/4]$ lies strictly between $(t_i')^2$ and $(t_j')^2$. Thus the difference is negative for $k=i$ and positive for $k=j$, proving the required opposite parallel supports (with the within-group test vacuous for $d=2$).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:maxima}]
+Using one direction per vertex gives $I(P_1,\ldots,P_m)\le\sum_i N_i$. With a parallelotope $Q$ included, apply Lemma~\ref{lem:tree} to $d+1$ affinely independent vertices of $P_1$ in the edge coordinates of $Q$: use the assigned $d+1$ lights, complete to one direction per open orthant of $Q$ (using $2^d-(d+1)$ further lights), and add one light for each remaining vertex of $P_1,\ldots,P_m$. This gives the upper bound $2^d+\sum_i N_i-(d+1)$.
+
+For sharpness, in each copy $i\in\{1,\ldots,m\}$ choose $N_i$ points from Lemma~\ref{lem:lift} retaining $d+1$ affinely independent points; they remain pairwise antipodal in their convex hull. In common coordinates $(T,Y,Z,W)$ on $\R^d$, with $W\in\R^{d-3}$, map copy $i$ by the invertible linear transformation (for $\eta,\rho>0$)
+\[
+ T=t,\qquad Y=2it+\eta s,\qquad Z=iY-i^2 T+\rho v_1,\qquad W=\rho(v_2,\ldots,v_{d-2}).
+\]
+Fix $\eta>0$ small enough that in every copy all secant slopes $2i+\eta(t+t')$ in the $(T,Y)$-plane lie in $(2i-1/2,2i+1/2)$. Within each copy, the $(T,Y)$-projections form a strictly convex increasing lower chain.
+
+At $\rho=0$, copy $i$ lies in the plane $W=0$, $Z=iY-i^2 T$. At each vertex, the closed cone generated by chords to all other vertices satisfies $Y\ge qT$ for the slope $q$ of any incident segment of the lower chain. For $i<j$, the planes for copies $i$ and $j$ meet in the line $W=0$, $Y=(i+j)T$, $Z=ijT$. Since $i+j$ lies strictly above all secant slopes of copy $i$ and strictly below all secant slopes of copy $j$, any vector on this line belonging to one vertex chord cone of copy $i$ and one of copy $j$ satisfies both $T\ge 0$ and $T\le 0$, so it is zero.
+
+This disjointness off the origin persists for sufficiently small $\rho>0$. Otherwise there is a sequence $\rho\downarrow 0$ with common unit vectors in the chord cones of two fixed vertices from distinct copies (by finiteness). In each nonnegative chord representation the sum of coefficients stays uniformly bounded: at parameter $t_0$, the linear functional $Y-(2i+2\eta t_0)T$ takes the strictly positive value $\eta(t'-t_0)^2$ on the chord to $t'$, independent of $\rho$, so dividing its upper bound on unit vectors by the positive minimum over all chords bounds the coefficient sum. Passing to a convergent subsequence of unit vectors and coefficients yields a common unit vector at $\rho=0$, impossible.
+
+Fix such a $\rho>0$. Any light illuminating a vertex lies in its chord cone (by decomposing the interior endpoint as a convex combination of vertices), so no light serves vertices from two different copies. Within each copy, pairwise antipodality forces distinct lights, proving $\max I(P_1,\ldots,P_m)=\sum_i N_i$.
+
+Now choose $d$ linear forms $T+\lambda_k Y$ with $0<\lambda_1<\dots<\lambda_d$. For every $k<l$, each copy projects to a strictly convex increasing lower chain in the $(k,l)$-coordinate plane: both coordinates increase with $T$, and a slope $q$ transforms to $(1+\lambda_l q)/(1+\lambda_k q)$, which is strictly increasing in $q$. Perturb these $d$ forms together to a basis of $(\R^d)^*$, preserving the finitely many strict order and slope comparisons, and let $Q$ be the unit box $[0,1]^d$ in these coordinates. At every vertex of every copy $P_i$, each $(k,l)$-projection ($k<l$) has a lower supporting line of positive slope, so an inward vector cannot have positive $k$-th component and negative $l$-th component. Consequently, only the $d+1$ open orthants consisting of an initial block of negative signs followed by a block of positive signs can serve \emph{any} vertex of \emph{any} $P_i$. In any simultaneous cover of $Q,P_1,\ldots,P_m$, select one direction in each of the $2^d$ open orthants of $Q$; at most $d+1$ of these directions can illuminate vertices of the $P_i$, and every direction (even on a coordinate hyperplane) serves at most one vertex across all $P_i$. Thus at least $2^d+\sum_i N_i-(d+1)$ lights are required.
+\end{proof}
+
+\paragraph{A strictly antipodal three-dimensional example.}
+To achieve strict antipodality as well for $d=3$, $m=1$, $N_1=5$, take the five points in $(t,y,z)$-coordinates
+\[
+ (-4,3,0),\quad (-3,2,-1),\quad (0,0,0),\quad (3,2,1),\quad (4,3,0).
+\]
+The odd-indexed points span $z=0$ and their mean equals the midpoint of the even-indexed points; this generates all affine relations among the five points, so any five values with equal odd and even means are realized by an affine function. To separate two points of the same parity use $0$ and $1$, and $1/2$ elsewhere; for an odd point and an even point use $0$ at the odd point, $1$ at the even point, $7/8$ at the other two odd points, and $1/6$ at the remaining even point (both means equal $7/12$). Thus every pair admits opposite parallel supporting planes with unique contact points. The hull is three-level because every four points are affinely independent, leaving only two vertices off each facet. Taking coordinates $10t$, $10t+y$, $10t+2y+\varepsilon z$ with small $\varepsilon>0$, the $(t,y)$-slopes $-1,-2/3,2/3,1$ transform under ordered pairs $(a,b)$ ($0\le a<b\le 2$) to $(10+bs)/(10+as)$, which are positive and strictly increasing. The same sign argument and Lemma~\ref{lem:tree} show that this five-vertex polytope and the coordinate box require exactly nine simultaneous lights.
+
+\subsection{Free joins, prisms, and planar bodies}
+
+\begin{lemma}\label{lem:join}
+Let $A,B$ be nonempty compact convex subsets of a convex body $K$ whose convex hull has dimension $\dim A+\dim B+1$. If $X\subseteq A$ and $Y\subseteq B$ admit matchings in $A$ and $B$ respectively, then $X\cup Y$ admits a matching in $K$.
+\end{lemma}
+\begin{proof}
+Whenever a sublist of coordinate forms restricts to a basis on the direction space of $A$, every pattern available in $A$ lifts to an available pattern in $K$ by perturbing a realizing endpoint toward $\relint K$ and then generically, preserving the given strict signs (including the empty sublist when $\dim A=0$). The same holds for $B$.
+
+Take a minimal nonempty deficient set $S\subseteq X\cup Y$ with available pattern union $W$ as in Lemma~\ref{lem:tree}. By lifting, $S$ meets both $X$ and $Y$, say in $k\ge 1$ points of $X$ and $l\ge 1$ points of $Y$. Let $w$ be the difference of a point in $S\cap X$ and a point in $S\cap Y$. By the dimension hypothesis, the direction spaces of $A$ and $B$ together with $\R w$ form a direct sum. Restrict the given coordinate forms to that direct sum, pick a basis among them, and expand its determinant across the three blocks of an adapted basis. A nonzero term yields disjoint sublists $I,J$ restricting to bases on the direction spaces of $A,B$ respectively, plus a further coordinate nonzero on $w$.
+
+By lifting, the projections of $W$ onto $I$ and $J$ have sizes at least $k$ and $l$ respectively. Any spanning tree of $W$ therefore uses at least $k-1$ edges changing a sign in $I$ and at least $l-1$ edges changing a sign in $J$. The further coordinate varies on $S$ (since it is nonzero on $w$), costing at least one more edge as in Lemma~\ref{lem:tree}. Hence $\card W-1\ge k+l-1$, contradicting $\card W<k+l$.
+\end{proof}
+
+\begin{lemma}\label{lem:q-prism}
+If $X$ admits a matching in $K$, then $X\times\{0,1\}$ admits a matching in $K\times[0,1]$.
+\end{lemma}
+\begin{proof}
+The case where $K$ is a point is immediate. Let $t$ be the vertical coordinate and $e$ the vertical unit vector. In a given basis $A_1,\ldots,A_d$ of linear forms, choose $i$ such that $A_i(e)\ne 0$ and the coefficient of $A_i$ in $t$ is nonzero (possible by evaluating at $e$). As in Theorem~\ref{thm:bases}, consider patterns reduced by omitting coordinate $i$.
+
+On $\ker t$ the remaining forms constitute a basis, so match $X$ there. If $A_i$ is proportional to $t$, tilting each realizing vector transversely both ways finishes the proof. Otherwise perturb each realizing vector within $\ker t$ to make $A_i$ nonzero, and reserve this full pattern for each $x\in X$; a small vertical adjustment makes it work at either end $(x,0)$ or $(x,1)$, and the reserved patterns have distinct reductions.
+
+Next identify $\ker A_i$ with $\ker t$ by projection along $e$; the remaining forms again form a basis on $\ker A_i$. Match $X$ in these transported forms, lift each realizing vector to $\ker A_i$, and perturb slightly within $\ker A_i$ to make $t$ nonzero while keeping the horizontal light and reduced signs. The sign of $t$ selects one end over $x$. A small vertical perturbation either way keeps that sign and the reduced signs while allowing either sign on $A_i$; choose the sign avoiding the at most one reserved pattern sharing this reduction. These new choices are distinct by their reductions, and each $x$ uses its reserved pattern at its other end.
+\end{proof}
+
+By Lemmas~\ref{lem:join} and~\ref{lem:q-prism}, the vertices of any polytope built from points by free joins and products with segments admit a matching (in a free join, the vertex set is the union of the two vertex sets since an affine function can take distinct constant values on the two factors).
+
+\begin{corollary}\label{cor:plane}
+A planar convex body times any number of segments can be illuminated by one light in each open orthant of any given linear coordinates, including coordinates mixing the factors.
+\end{corollary}
+\begin{proof}
+From the unit circle remove the interiors of the arcs of unit outward normals at individual boundary points of the planar body. Each arc has length less than $\pi$ (by an inscribed disk) and their interiors are disjoint (a normal interior to a normal cone uniquely exposes its point). The remaining closed set has no gap of length at least $\pi$, so it lies in no closed semicircle. Select a minimal finite subset of it containing $0$ in the interior of its convex hull (which exists by expressing the vertices of a small square around $0$ as convex combinations).
+
+All consecutive angular gaps are less than $\pi$, while adjacent gaps sum to at least $\pi$ by minimality. Summing around the circle leaves three points, or four points in opposite pairs. Their tangent lines to the unit circle bound a triangle or parallelogram in which each original normal arc lies between successive chosen normals, hence inside the normal cone of a vertex of this polygon. By Lemmas~\ref{lem:join} and~\ref{lem:q-prism}, the vertices of this polygon times the segments admit a matching in the given coordinates, which also illuminates the original product by normal inclusion and shortening the step; unused orthants may be filled arbitrarily.
+\end{proof}
+
+\subsection{From three parallel sections to the whole body}
+
+For a convex body $K$ of dimension $p+1$ with facet $B$ at height $0$, opposite parallel supporting face $C$ at height $1$, and intermediate parallel section $M$, every relative interior point of $M$ is interior to $K$ (a supporting hyperplane there would be constant on the section plane, which cannot support $K$). Hence any simultaneous horizontal cover of $B$ and $M$ (identified by translation) can be tilted from $B$ by Lemma~\ref{lem:tilt} to serve both $B$ and $M$ in $K$. Covering $C$ separately and tilting yields
+\begin{equation}\label{eq:estimate}
+ I(K)\le I(B,M)+I(C)
+\end{equation}
+whenever all extreme points of $K$ lie in $B\cup M\cup C$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:sections}]
+By Theorem~\ref{thm:bases}, there exist $2^p$ horizontal directions consisting of one vector in each open orthant for both coordinate systems on $B$ and $M$. Thus $I(B,M)\le 2^p$, so \eqref{eq:estimate} gives $I(K)\le 2^{p+1}$, with equality forcing $I(C)=2^p$ and hence that $C$ is a $p$-dimensional parallelotope facet. Reversing the ends and applying \eqref{eq:estimate} with $C$ and $M$, Lemma~\ref{lem:corner} forces $B$ to be a parallelotope as well (otherwise $2^p-1$ lights illuminate $B$ and we still match $C$ and $M$ in $2^p$ lights). If two distinct vertices of $C$ shared a light in $K$, then $C$ would be illuminated in $K$ by at most $2^p-1$ lights while $B$ and $M$ use $2^p$ lights; the same saving applies with $B$ and $C$ interchanged. Thus at equality every pair of distinct vertices within $B$, and every pair within $C$, is antipodal in $K$. Lemma~\ref{lem:rigidity} concludes that $K$ is a parallelotope. The converse is immediate from the $2^{p+1}$ open orthants of a parallelotope.
+\end{proof}
+
+\paragraph{A singleton opposite face.}
+If instead $C$ is a single point and the ordinary illumination bound with equality characterization holds for $B$ and $M$, then $I(K)\le 2^{p+1}-1$ without any orthant hypothesis. Indeed, write $n=2^p$. If neither $B$ nor $M$ is a parallelotope, then $I(B,M)\le 2n-2$. If both are parallelotopes, Theorem~\ref{thm:bases} gives $I(B,M)=n\le 2n-2$. If exactly one is a parallelotope, take at most $n-1$ lights for the nonparallelotope and perturb one of them slightly so it avoids all coordinate hyperplanes of the parallelotope's edge coordinates (retaining coverage by compactness and openness); that perturbed direction also illuminates one corner of the parallelotope, leaving at most $n-1$ other corners. Hence $I(B,M)\le 2n-2$ and \eqref{eq:estimate} gives $I(K)\le 2n-1$.
+
+\paragraph{First-layer transfer at three levels.}
+As an immediate warm-up to Sections~\ref{sec:fourlevel} and~\ref{sec:triangles}, Lemma~\ref{lem:first} already settles three-level polytopes without triangular two-faces:
+
+\begin{proposition}\label{prop:three-level-tf}
+Let $K$ be a three-level polytope of dimension $d\ge 1$ with no triangular two-face. Then $I(K)\le 2^d$, with equality precisely for parallelotopes.
+\end{proposition}
+\begin{proof}
+The case $d=1$ is immediate. For $d\ge 2$, choose any facet $B$ and let $C$ be its opposite supporting face. There is at most one intermediate vertex height, so by Lemma~\ref{lem:first}(2) a horizontal cover of $B$ illuminates all intermediate vertices in $K$. Tilting from $B$ by Lemma~\ref{lem:tilt} and covering $C$ separately gives $I(K)\le I(B)+I(C)$. Both hypotheses pass to faces (every facet of a face is cut out by restricting and rescaling an ambient facet slack), so induction gives $I(K)\le 2^d$, strictly unless both $B$ and $C$ are parallelotope facets. In that case either end alone serves the single intermediate layer by reversing height if needed; hence any common ambient light for two vertices in the other end would save one direction. Thus at equality all pairs within either end are antipodal in $K$, and Lemma~\ref{lem:rigidity} forces $K$ to be a parallelotope.
+\end{proof}
+
+Notice that the same transfer gives the additive estimate $I(K)\le I(B)+I(C)$ whenever $K$ has no triangular two-faces, $B$ and $C$ are opposite parallel facets, and there are at most four vertex heights in that direction (each end serves its nearest intermediate layer), or more generally whenever every intermediate vertex has the unique descending-endpoint property of Lemma~\ref{lem:first}(1) toward at least one end. At four heights, however, both covers may be needed for the two intermediate layers, so rigidity and the unpaired-facet case require the fuller analysis of Section~\ref{sec:fourlevel}.
+
+\section{Vertex-generated three-level polytopes, splitting, and transitive orientations}\label{sec:factors}
+
+This section proves Theorems~\ref{thm:classification}, \ref{thm:count}, \ref{thm:strong}, and~\ref{thm:light}.
+
+\subsection{A factor from a two-face}
+
+Throughout this subsection assume the hypotheses of Theorem~\ref{thm:strong}: $K$ is three-level and every two-face whose vertices lie on two parallel lines is a parallelogram. Both hypotheses pass to faces. We first treat two heights with no assumption on the dimensions of the two end sections.
+
+\begin{lemma}\label{lem:p-prism}
+Under the hypotheses of Theorem~\ref{thm:strong}, if the vertices of a face lie on two distinct levels of an affine height and use both, then the sections at those two levels are translates of each other.
+\end{lemma}
+\begin{proof}
+Work in the affine hull of the face with coordinates $(x,t)$ and levels $0,1$, denoting the horizontal sections by $A$ and $B$. To any horizontal linear functional $\xi$ add $(\max_A\xi-\max_B\xi)t$; this exposes the convex hull of the maximizing faces of $A$ and $B$ at their respective levels.
+
+Consider the finite arrangement of hyperplanes in the horizontal dual on which a nonzero difference of vertices within $A$ or within $B$ vanishes. Off these hyperplanes each section has a unique maximizing vertex. Cross one hyperplane away from all others: each maximizing face at the crossing is a point or a segment, and any two segments are parallel. If either is a segment, their hull across levels is a two-face, necessarily a parallelogram; hence both are segments and the two maximizing vertices shift by the same oriented vector. If both are points, neither changes.
+
+Any two generic functionals can be joined by a polygonal path with only such simple crossings (perturbing an intermediate point to avoid codimension-two intersections; in horizontal dimension $1$ the sole crossing is at $0$, and in dimension $0$ both sections are points). Therefore the difference of the maximizing vertices is constant, and since every vertex is exposed generically, $A$ and $B$ are translates.
+\end{proof}
+
+\begin{lemma}\label{lem:p-polygon}
+Under the hypotheses of Theorem~\ref{thm:strong}, every noncentrally symmetric two-face $F$ of $K$ splits off as a Cartesian factor up to affine equivalence.
+\end{lemma}
+\begin{proof}
+\emph{Choice of height.}
+Every side slack of $F$ takes at most three values on vertices, and a line contains at most two vertices, so $F$ has at most six vertices. Choose a side whose opposite supporting line meets $F$ in a shorter side or a point: a quadrilateral under our hypothesis has no parallel sides; a pentagon has an unpaired side; in a hexagon every side has an opposite parallel side (two vertices per level, occurring three steps apart cyclically), and equal lengths in all three pairs would give central symmetry.
+
+Take as height $t$ the slack of a facet cutting out the chosen side. It takes three values $0,h,1$ ($0<h<1$) on $F$, hence on all of $K$. In coordinates $(x,t)$ choose the plane of $F$ to be spanned by the vertical axis and a horizontal vector $e$, and translate horizontally so the top left endpoint is at $0$. In units of $e$, the horizontal sections of $F$ at heights $0,h,1$ are
+\[
+ [b_-,b_+],\qquad [m_-,m_+],\qquad [0,r]\qquad (b_+-b_->r\ge 0).
+\]
+Both middle endpoints are vertices except when $F$ is a quadrilateral, in which case we orient $e$ so that the right endpoint is the vertex. Thus
+\begin{equation}\label{eq:chains}
+ m_+>(1-h)b_++hr,\qquad m_-\le(1-h)b_-,
+\end{equation}
+with equality in the second relation precisely for a quadrilateral. In particular $m_+-m_->r$.
+
+\emph{From one polygon to the full sections.}
+Write $B,M,C$ for the full horizontal sections of $K$ at heights $0,h,1$ (so $M$ includes crossings of edges through height $h$), and $b,m,c$ for their support functions. By convexity,
+\[
+ \Delta=m-(1-h)b-hc\ge 0.
+\]
+At any horizontal functional $\xi$ with $\Delta(\xi)>0$, adding $((b-m)/h)t$ ties the maxima on $B$ and $M$ while giving a strictly lower value $c+(b-m)/h<b$ on $C$. Since $K=\conv(B\cup M\cup C)$, this exposes a face with only two vertex heights; similarly we can expose $M$ and $C$ without $B$. By Lemma~\ref{lem:p-prism}, the three horizontal maximizing faces at $\xi$ are translates. Because strict gaps hold at all other vertices, near $\xi$ each support function equals that of its maximizing face at $\xi$, so $b-c$ and $m-c$ are locally linear on $\{\Delta>0\}$.
+
+On each connected component of $\{\Delta>0\}$, these differences are single linear forms by uniqueness on overlapping open sets; the same holds for $\Delta$, so each component is an entire open halfspace (it is open and relatively closed in the open halfspace where that linear form is positive). A second such component can only be the opposite open halfspace.
+
+In the interior of $\{\Delta=0\}$, the differences are also locally linear: tilting exposes all three levels at once, and evaluating $m=(1-h)b+hc$ at $\xi+\varepsilon\eta$, subtracting the equality at $\xi$, and dividing by small $\varepsilon>0$ shows that the maximizing face of $M$ is the $(1-h,h)$-Minkowski interpolation of the maximizing faces of $B$ and $C$. Thus the exposed face is the convex hull of its two ends, so Lemma~\ref{lem:p-prism} applies again.
+
+Now let $\xi_0$ be the horizontal part of a functional exposing $F$ (allowing $0$ if $F=K$). Then $\xi_0(e)=0$ and the three maximizing faces are the intervals of $F$ above, so near $\xi_0$,
+\[
+ (b-c,m-c)=
+ \begin{cases}
+  (b_+-r,m_+-r)\,\xi(e) & \text{if }\xi(e)>0,\\
+  (b_-,m_-)\,\xi(e) & \text{if }\xi(e)<0.
+ \end{cases}
+\]
+By \eqref{eq:chains}, $\Delta>0$ on the positive side $\xi(e)>0$ near $\xi_0$, so its connected component is the entire halfspace $\{\xi(e)>0\}$. The negative halfspace $\{\xi(e)<0\}$ therefore has either $\Delta>0$ everywhere or $\Delta=0$ everywhere. Local linearity extends the formulas to both full open halfspaces, and continuity gives the wall $\xi(e)=0$.
+
+Setting $D=C$ in horizontal coordinates, uniqueness of support functions gives
+\[
+ B=D+[b_-,b_+-r]e,\qquad M=D+[m_-,m_+-r]e.
+\]
+Placing $D$ at height $0$, we obtain $K=D+G$, where $G$ is the convex hull of $[b_-,b_+-r]e$ at height $0$, $[m_-,m_+-r]e$ at height $h$, and $(0,1)$. The strict comparisons \eqref{eq:chains} persist after subtracting $r$ at all three right endpoints, so $G$ is a pentagon (or $G=F$ if $F$ is a quadrilateral), and in all cases $F=G+[0,r]e$.
+
+\emph{From a Minkowski sum to a product.}
+We have $\dim D\ge d-2$. If $\dim D=d-2$, the direction spaces of $D$ and $G$ are complementary and $K$ is a product. Otherwise $D$ has full horizontal dimension $d-1$. Choose a facet normal $n$ of $D$ with $n(e)>0$ (by boundedness) and scale so $n(e)=1$. Set $l=\min_D n$ and $u=\max_D n$, and project $K$ by $(x,t)\mapsto (n(x),t)$. The image $T$ equals $G+[l,u]$ (identifying $e$ with the unit horizontal vector), shifting the left and right chains of $G$ by $l$ and $u$ respectively. Thus $T$ has vertices $B^-,B^+$ at the bottom, $C^-,C^+$ at the top, $M^+$ at the middle right, and $M^-$ at the middle left if $G$ is a pentagon; each vertex of $T$ is the image of a vertex of $K$.
+
+Pick $\lambda$ so that $n(x)+\lambda t$ supports $T$ along the side $B^+M^+$ at its maximum. Its maximizing face in $K$ is a facet (adding a nonhorizontal side of $G$ to a facet of $D$), so $n(x)+\lambda t$ takes at most three values on vertices of $T$. Below the maximum are the distinct values at $C^+$ and $C^-$, in decreasing order. We claim $B^-$ attains the middle value. If $T$ is a hexagon, the two minimizers form an edge containing $C^-$, whose other endpoint must be $M^-$ since $C^+$ is higher. If $T$ is a pentagon, equality at $B^-$ and $C^-$ would make $B^-C^-$ parallel to $B^+M^+$, so the original quadrilateral $G$ would already have parallel sides, impossible.
+
+For any horizontal functional $\xi$ uniquely exposing a vertex $z$ of $D$ with $\xi(e)>0$, adding a sufficiently negative multiple of $t$ shows that $z$ plus the bottom-right vertex of $G$ is a vertex of $K$. Its value under $n(x)+\lambda t$ is $n(z)+b_+-r>l+b_-$ (the middle value, since $b_+-r>b_-$), forcing $n(z)=u$. For $\xi(e)<0$, the bottom-left vertex lifts instead, giving value $n(z)+b_-$ at least the middle value and strictly below the maximum $u+b_+-r$, forcing $n(z)=l$.
+
+Let $D_-,D_+$ be the end faces of $D$ at $n=l,u$. By generic exposure, every vertex of $D$ lies in $D_-\cup D_+$. Taking limits from both sides of the wall $\xi(e)=0$ shows that the support functions of $D_-$ and $D_+$ agree with that of $D$ on $\{\xi(e)=0\}$, so their projections modulo $e$ coincide. Since $n(e)=1$, we have $D_+=D_-+(u-l)e$ and therefore
+\[
+ K=D_-+\bigl(G+[0,u-l]e\bigr),
+\]
+whose direction spaces are complementary. In either dimension case, $K$ splits as a product with a polygon in the direction plane of $F$. The functional exposing $F$ annihilates these directions, so it exposes the entire polygon factor and (by dimension) a single point of the other factor; hence the polygon factor is a translate of $F$.
+\end{proof}
+
+\subsection{The remaining zonotope}
+
+\begin{lemma}\label{lem:blocks}
+Every positive-dimensional polytope whose two-faces are centrally symmetric is a zonotope (a Minkowski sum of segments). If in addition it is three-level, then it is affinely equivalent to a product of segments and $Z_k$ with $k\ge 3$.
+\end{lemma}
+\begin{proof}
+The first claim is the classical characterization recalled by Shephard \cite[p.~1206]{S}, which we prove directly. A segment is immediate. In higher dimension, fix an edge vector $e$ and project along $e$. The fiber over the image of this edge is the edge itself and that image is a vertex (by exposure). Over any neighboring projected vertex, the inverse image of the joining projected edge is a two-face (the projection has one-dimensional kernel and this face contains the original edge); by central symmetry its opposite side is a translate of the original edge. Propagating along the connected vertex-edge graph of the projection shows that every vertex fiber is a translate of the edge, and in particular all edges parallel to $e$ are translates.
+
+Pick one vector $e_i$ for each unoriented edge direction. A linear functional $\xi$ off the hyperplanes $\xi(e_i)=0$ exposes a unique vertex, constant on each chamber. Crossing a single hyperplane $\xi(e_i)=0$, the maximizing face projects to a vertex along $e_i$ (all its edges are parallel to $e_i$), so by the fiber property it is an entire edge parallel to $e_i$, and the exposed vertex changes by exactly $e_i$ from the negative to the positive side. The Minkowski sum $\sum_i[0,e_i]$ undergoes the same jumps. By the polygonal path argument of Lemma~\ref{lem:p-prism} and generic exposure of all vertices, the polytope equals $\sum_i[0,e_i]$ up to translation.
+
+Now assume in addition that the polytope is three-level. Choose a basis from the generators $e_i$. Each coordinate functional $f$ in this basis maximizes on a facet because the other basis segments supply $d-1$ independent directions in $\ker f$. Along the dual segment from $f+\eta$ to $-f+\eta$ (for small generic $\eta$), generators with $f(e_i)=0$ keep constant sign, while each generator with $f(e_i)\ne 0$ changes sign once at a distinct time (no two are parallel), decreasing the $f$-value of the exposed vertex by $|f(e_i)|$. Since $f$ takes at most three values on vertices, at most two generators have $f(e_i)\ne 0$. If two do, replacing $\eta$ by $-\eta$ reverses their order, so their two intermediate levels must agree; hence both $|f(e_i)|$ coincide and equal $1$ (as one is a basis vector).
+
+Thus the nonbasis generators have pairwise disjoint coordinate supports with all nonzero entries equal to $\pm 1$, each support of size at least $2$. Reversing basis segments (which only translates the polytope) arranges that each nonbasis generator equals minus the sum of the basis vectors in its support. A support of size $k-1$ gives a copy of $Z_k$ (the $k$ columns have kernel the constant line), unused coordinates give segments, and the subspaces form a direct sum.
+\end{proof}
+
+Iterating Lemma~\ref{lem:p-polygon} on the complementary factor and applying Lemma~\ref{lem:blocks} to any positive-dimensional remainder proves the structural statement of Theorem~\ref{thm:strong}.
+
+\subsection{Classification and illumination of vertex-generated three-level polytopes}
+
+\begin{lemma}\label{lem:list}
+A vertex-generated three-level polygon is affinely equivalent to a square, $H$, or $Z_3$.
+\end{lemma}
+\begin{proof}
+As in Lemma~\ref{lem:p-polygon}, a three-level polygon has at most six vertices. A triangle cannot cover its double by three translates, by area. For a quadrilateral, the four translates of the interior must be pairwise disjoint by area, so no two vertices are compatible; at adjacent vertices the interior angles therefore sum to at most $\pi$ (their open inward cones lie in the same semicircle across the common side), and summing all four forces every pair to sum to $\pi$, giving a parallelogram.
+
+\emph{Six vertices.}
+Opposite sides are parallel. Use three alternate side slacks, normalized to range $[0,1]$, as affine coordinates of rank $2$. Each vertex lies on one chosen side and the opposite of another, so the six vertices give the six permutations of $(0,1,\text{middle})$. For each coordinate, the other two entries occur in both orders $(0,1)$ and $(1,0)$; subtracting those two vertices in the linear relation defining the image plane shows that all three coefficients are equal. Thus all three middle values equal a single $t$, and the vertex barycenter has coordinates $((1+t)/3,(1+t)/3,(1+t)/3)$. Expressing twice this point as a vertex plus a point of the polygon uses the $1$-entry and $0$-entry of the vertex to force $2(1+t)/3\ge 1$ and $2(1+t)/3\le 1$, so $t=1/2$. The affine map
+\[
+ [x]\longmapsto \tfrac{1}{2}(1+x_1-x_2,\,1+x_2-x_3,\,1+x_3-x_1)
+\]
+is injective on $\R^3/\R(1,1,1)$ and sends the six nonconstant vertices of $[0,1]^3$ to these six points, identifying the hexagon with $Z_3$.
+
+\emph{Five vertices with parallel sides.}
+Choose affine coordinates with cyclic vertices
+\[
+ A=(0,0),\quad B=(1,0),\quad C=(c,1),\quad D=(0,1),\quad E=(-w,h),
+\]
+where $w>0$, $0<h<1$, and $0<c\le 1$ (using the longer parallel side as base). If $c<1$, approach height $1$ in the doubled polygon from below: by closedness, every point of the limiting section at height $1$ lies in a translate by $A$, $B$, or $E$, which at height $1$ give $[0,c]$, $[1,1+c]$, and a subset of $(-\infty,1-w]$ respectively (since the polygon has $x\le 1$). This misses an interval just left of $1$, contradicting convexity of the section containing $[0,c]$ and $[1,1+c]$. Thus $c=1$. The side function $x/w+y/h$ vanishes on $AE$ and takes values $1/w$, $1/h$, $1/w+1/h$ at $B,D,C$, so three levels force $w=h$; similarly $x/w+(1-y)/(1-h)$ forces $w=1-h$, giving $w=h=1/2$ and hence $H$.
+
+\emph{Five vertices without parallel sides.}
+Place a bottom side $AB$ and unique top vertex $C$, with $D,E$ on an intermediate horizontal line on opposite chains, and normalize to
+\[
+ A=(a,0),\quad B=(b,0),\quad C=(0,1),\quad D=(0,h),\quad E=(1,h),\qquad a<b.
+\]
+Put $r=h/(1-h)$. The nonnegative side functions from $C$ are $x$ and $w=1+r-x-y/(1-h)$, taking values $1,a,b$ and $1,1+r-a,1+r-b$ off their respective sides. Three levels force $\{a,b\}$ to contain $1$ and $r$. Since $b=1$ would give $BE\parallel CD$, we have $a=1$; then $r=1$ would give $AD\parallel CE$, so $b=r>1$. The function $v=x+y/h$ equals $1$ on $AD$ and takes values $2,r,1+1/r$ at $E,B,C$, forcing $r=2$ (which gives $AD\parallel BE$, impossible) or $r=1+1/r$, so $4/3<r<7/4$. At the vertex barycenter $z$,
+\[
+ x(z)=w(z)=(2+r)/5<r/2,\qquad y(z)=(1+2h)/5<1/2,\qquad v(z)=(4+2r)/5<3/2.
+\]
+If $2z$ equaled a vertex plus a point of the polygon, the values of each affine function on the summands would sum to twice its value at $z$. Then $x$ excludes $B$, $w$ excludes $A$ (since $x(B)=w(A)=r$), $y$ excludes $C$, $v$ excludes $E$ (since $v\ge 1$ and $v(E)=2$), and the symmetry $(x,y)\mapsto(w,y)$ exchanging $(A,D)$ with $(B,E)$ excludes $D$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:classification}]
+An exposing functional at a face forces both summands of a midpoint representation into that face, so~(1) implies~(2) (see also \cite[Lemma~2.2]{AFS}). Inheritance of the three-level property and Lemma~\ref{lem:list} give~(2) $\Rightarrow$~(3). Under~(3), the hypotheses of Theorem~\ref{thm:strong} hold and its splitting procedure extracts only copies of $H$ before Lemma~\ref{lem:blocks} decomposes the remainder, yielding~(4) (omitting any zero-dimensional factor).
+
+Conversely, a segment is vertex generated and three-level. For $H$ in the coordinates above, the five side functions $y$, $1-y$, $1-x$, $x+y$, $1+x-y$ each take three values on vertices. Half-size copies at the four vertices of $[0,1]^2$ cover $[0,1]^2$; for $0\le y\le 1/4$ the copy at $(0,0)$ reaches the left edge $x=-y$ and contains $(0,y)$, for $1/4\le y\le 1/2$ the copy at $E=(-1/2,1/2)$ covers $[-y,1/4]$ at height $y$, and vertical reflection covers the remaining half.
+
+In $Z_k$, membership means $x_i-x_j\le 1$ for all $i,j$ (by translating the minimum coordinate to $0$). Its vertices are precisely the projected indicators of nonempty proper subsets of $\{1,\ldots,k\}$: every vertex lifts to a cube vertex, constant vectors project to the interior, and a functional summing to $0$ that is positive on $J$ and negative off $J$ uniquely exposes the indicator of $J$. Thus each facet inequality $x_i-x_j\le 1$ takes at most three values ($-1,0,1$) on vertices. For any $y\in 2Z_k$, choose a representative with minimum and maximum centered symmetrically around $1$, so every coordinate lies in $[0,2]$. Subtract $0$ on coordinates below $1$ and $1$ on coordinates above $1$, breaking ties at $1$ so that the subtracted binary vector is nonconstant (possible even if all coordinates equal $1$). The remainder lies in $[0,1]^k$, proving $Z_k+V(Z_k)=2Z_k$.
+
+Finally, vertex sets of Cartesian products are products of vertex sets, so vertex generation multiplies, and every facet of a product comes from a facet of one factor by separate maximization, preserving the three-level property.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:count}]
+For a segment use its two endpoints. For $H$, with vertices $A=(0,0)$, $B=(1,0)$, $C=(1,1)$, $D=(0,1)$, and $E=(-1/2,1/2)$, the vertices $B,C,E$ are pairwise antipodal via horizontal and vertical coordinates, while the three lights $(-1,2)$, $(-1,-2)$, $(1,0)$ illuminate $AB$, $CD$, and $E$ respectively.
+
+Setting the last coordinate equal to $0$ identifies $Z_k$ with the variation norm ball studied by Lemmens and White \cite[Theorem~3.2]{LW}. At the vertex corresponding to a nonempty proper subset $J\subset\{1,\ldots,k\}$, the active facet inequalities show that a direction $v$ illuminates $J$ if and only if $v_i<v_j$ for all $i\in J$ and $j\notin J$. Two incomparable subsets $J,J'$ are antipodal via $x_i-x_j$ with $i\in J\setminus J'$ and $j\in J'\setminus J$. Conversely, any chain of subsets is illuminated by a single direction whose coordinates strictly increase along a total order realizing the chain as initial segments. Thus the middle layer of size $\lfloor k/2\rfloor$ gives a pairwise antipodal set of size $\binom{k}{\lfloor k/2\rfloor}$. For the matching upper bound we give the symmetric-chain induction of de Bruijn, van Ebbenhorst Tengbergen and Kruyswijk \cite{dB} (see \cite[Theorem~4.5]{LW}): starting with the empty ground set, partition the Boolean lattice into saturated chains whose minimum and maximum sizes sum to the ground-set size. When adjoining a new element, extend each existing chain by adding the element to its largest set, and form a second chain (when nonempty) by adding the element to all remaining sets of that chain; both chains retain the endpoint-sum property. Each chain meets the middle layer exactly once and remains nonempty after removing $\varnothing$ and $\{1,\ldots,k\}$, yielding $\binom{k}{\lfloor k/2\rfloor}$ lights.
+
+Products of pairwise antipodal sets remain pairwise antipodal (by separating in a coordinate where two tuples differ), and products of illuminating lists illuminate all vertex tuples (by shortening steps in each coordinate). This proves the exact formula for $I(K)$ and the maximum antipodal cardinality without assuming general product multiplicativity. Relative to $2^{k-1}$, the ratio $\binom{k}{\lfloor k/2\rfloor}/2^{k-1}$ equals $3/4$ for $k=3,4$, is unchanged from odd $2j-1$ to even $2j$, and multiplies by $(2j+1)/(2j+2)$ from $2j$ to $2j+1$. Since $H$ also contributes ratio $3/4$, we obtain $I(K)\le 3\cdot 2^{d-2}$ off parallelotopes, with equality precisely for a single $H$, $Z_3$, or $Z_4$ times segments.
+\end{proof}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:strong}]
+By Lemma~\ref{lem:poly3}, every polygon factor other than a parallelogram needs at most three lights, and by Theorem~\ref{thm:count} every $Z_k$ ($k\ge 3$) needs at most $3\cdot 2^{k-2}$ lights. Taking Cartesian tuples of lights yields $I(K)\le 3\cdot 2^{d-2}$ whenever at least one factor is not a segment, and $I(K)=2^d$ for parallelotopes.
+\end{proof}
+
+\subsection{Ordering the targets and Theorem~\ref{thm:light}}
+
+We prove the measure comparison for an arbitrary polytope $K\subset\R^d$. For a Borel probability measure $\mu$ on $\R^d$ with $\mu(U)=1$ ($U=\operatorname{int} K$), define translates $\mu_y(A)=\mu(A-y)$ and write $V_\mu(Y)$ for the least total mass of a Borel measure dominating $\mu_y$ for every $y\in Y$ (computed by integrating the pointwise maximum of the Radon--Nikodym densities of $\mu_y$ with respect to $\sum_{y\in Y}\mu_y$, with $V_\mu(\varnothing)=0$). When $\mu$ is normalized Lebesgue measure on $K$, we have $V_\mu(Y)=|K+Y|/|K|$.
+
+\begin{lemma}\label{lem:order}
+Let $K$ be a polytope and write a finite set $Y\subseteq\partial K$ as $Y=Q\sqcup P$ with $P$ totally ordered. Suppose that whenever $b<a<j$ in $P$ with $b,a$ compatible and $a,j$ compatible, no incident facet slack $g$ at $j$ satisfies
+\[
+ 0<g(a)<g(b).
+\]
+Then for every Borel probability measure $\mu$ with $\mu(U)=1$,
+\[
+ V_\mu(Y)-V_\mu(Q)\ge m(Y)-\card Q.
+\]
+\end{lemma}
+Here only increasing triples $b<a<j$ need to be tested, since the proof tracks one fixed target $j$ through successive changes of representative.
+
+\begin{proof}
+For $t\in U$, start with the lights $t-q$ for $q\in Q$. Call $a\in P$ \emph{active} at $t$ if none of these lights illuminates $a$. Since illuminating $a$ means every incident facet slack at $a$ has strictly positive linear part on the direction, activity is a Borel condition. If $a$ is active at $t$, then $t+a\notin U+Q$, because $t+a-q\in U$ would mean $t-q$ illuminates $a$.
+
+For each point expressible as $t+a$ with $t\in U$ and $a\in P$ active at $t$, select its representation with the earliest such $a$ in the order on $P$, and let $S(t)\subseteq P$ be the set of labels selected at $t$. If $a\in P$ is active at $t$ but unselected, there exist $s\in U$ and $b\in S(s)$ with $b<a$ and $t+a=s+b$. Then $t-b$ illuminates $a$ (since $a+(t-b)=s\in U$) and also illuminates $b$ (since $b+(t-b)=t\in U$), so $a,b$ are compatible. Moreover, $b$ is active at $t$: at every incident facet slack $f$ of $b$, we have $f(t)=f(s)-f(a)\le f(s)$, so if $t-q$ illuminated $b$ (meaning $f(t)>f(q)$ for all such $f$), then $s-q$ would also illuminate $b$, contradicting activity of $b$ at $s$.
+
+Suppose now that $j>a$ in $P$ and $t-a$ illuminates $j$. In particular, $a,j$ are compatible. At each incident facet slack $g$ of $j$, we have $g(t)>g(a)$. If $g(a)>0$, the hypothesis gives $g(a)\ge g(b)$, so $g(t)>g(b)$. If $g(a)=0$, then $0<g(s)=g(t)-g(b)$ (as $s\in U$), so again $g(t)>g(b)$. Thus $t-b$ illuminates $j$.
+
+Given any $j\in P$ active at $t$, if $j\notin S(t)$ then its earlier representative $b<j$ is active at $t$ and $t-b$ illuminates $j$. Iterating this replacement strictly decreases the active label at $t$ while keeping a light for the original $j$, so it terminates at some $a\in S(t)$ whose light $t-a$ illuminates $j$. Consequently, $\{t-q:q\in Q\}\cup\{t-a:a\in S(t)\}$ covers $Y$, giving $\card S(t)\ge m(Y)-\card Q$.
+
+For each $a\in P$, the set $A_a=\{t\in U:a\in S(t)\}$ is Borel (determined by finitely many comparisons of translated activity sets). The sets $A_a+a$ ($a\in P$) are pairwise disjoint and disjoint from $U+Q$. Any Borel measure dominating all $\mu_y$ ($y\in Y$) has mass at least $V_\mu(Q)$ on $U+Q$ and at least $\mu(A_a)$ on each $A_a+a$. Summing yields
+\[
+ V_\mu(Y)\ge V_\mu(Q)+\sum_{a\in P}\mu(A_a)=V_\mu(Q)+\int_U\card S(t)\,d\mu(t)\ge V_\mu(Q)+m(Y)-\card Q. \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:light}]
+Order $P$ topologically along its transitive orientation (which is acyclic by transitivity). For any triple $b<a<j$ in Lemma~\ref{lem:order} with $b,a$ compatible and $a,j$ compatible, transitivity forces the edge $b\to j$, so $b$ and $j$ are compatible. At any incident facet slack $g$ of $j$, we have $g(j)=0$; if $0<g(a)<g(b)$, the three-level hypothesis would force $g(b)=1$, making $b$ and $j$ antipodal, a contradiction. Thus Lemma~\ref{lem:order} applies. Since $Q$ is independent, the open translates $U+q$ ($q\in Q$) are pairwise disjoint, so $V_\mu(Q)=\card Q$. Hence $m(Y)\le V_\mu(Y)$ for every interior probability $\mu$. Taking normalized volume gives $m(Y)\le |K+Y|/|K|\le 2^d$, since $K+Y\subseteq 2K$.
+
+If $m(Y)=2^d$, then $|K+Y|=|2K|$, so the compact set $K+Y$ equals $2K$ (every nonempty relatively open subset of $2K$ has positive volume). For every vertex $x\in V(K)$, writing $2x=z+y$ with $z\in K$, $y\in Y$ forces $y=x$ by extremality, so $V(K)\subseteq Y$. Restricting the partition $Q\sqcup P$ to $V(K)$ retains all hypotheses and $m(V(K))=m(Y)=2^d$. Applying the bound to $V(K)$ gives $K+V(K)=2K$, so $K$ is vertex generated. Theorems~\ref{thm:classification} and~\ref{thm:count} then force $K$ to be a parallelotope. Conversely, the vertices of a parallelotope are pairwise antipodal and require $2^d$ separate lights.
+\end{proof}
+
+\section{Four-level polytopes without triangular two-faces}\label{sec:fourlevel}
+
+This section proves Theorems~\ref{thm:height} and~\ref{thm:four-level}.
+
+\subsection{The codimension bound for arbitrary affine heights}
+
+\begin{proof}[Proof of Theorem~\ref{thm:height}]
+By symmetry it suffices to treat the minimum face $C$. We induct on $d=\dim K$, the cases $d=0$ and $m=1$ being immediate. If $\dim C>0$, pick a facet of $C$ and a facet $F$ of $K$ cutting it out (by restricting a facet description of $K$ to $\operatorname{aff} C$). On $F$, both the dimension and the dimension of the minimizing face decrease by $1$, so the codimension is unchanged, the height takes at most $m$ values on $V(F)$, and the absence of triangular two-faces is inherited; induction completes this case.
+
+Suppose now that $C=\{v\}$ is a single vertex. Normalize the height $t$ so that $t(v)=0$ and the first positive vertex value is $1$. No edge $xy$ of $K$ can have $t(x)=t(y)=1$: otherwise an affine functional $g$ exposing $xy$ at its maximum $M$ and normalized by $g(v)=0$ has $M>0$, so $g-Mt$ vanishes at $v,x,y$ and is strictly negative at every other vertex, exposing a triangular two-face.
+
+Pick any vertex $x$ with $t(x)=1$. Since the facets containing $x$ intersect in $\{x\}$, some facet $F$ through $x$ misses $v$. On $F$, the minimum of $t$ is attained at $x$ alone (a larger minimizing face would contain an edge at height $1$), and $t$ takes at most $m-1$ values on $V(F)$. Induction on $F$ gives $d-1\le (m-1)-1$, so $\operatorname{codim} C=d\le m-1$.
+\end{proof}
+
+In particular, when the vertices of a polytope without triangular two-faces lie on two parallel hyperplanes, both end faces are facets. The following consequence permits any number of heights.
+
+\begin{corollary}\label{cor:contact}
+Let $K$ be a $d$-polytope without triangular two-faces, and let $C$ be the minimizing face of a nonconstant affine height $z$ on $K$ (with any number of vertex values), normalized to $z=0$ on $C$ and first positive vertex value $1$. Set $k=\dim C$, project $K$ along the direction space $E$ of $C$ placing $C$ at the origin, write $(x,z)$ for quotient coordinates, and let $R$ be the horizontal section of the projected polytope at $z=1$. Then for every nonempty $j$-face $L$ of $R$, the part of $K$ projecting into the cone over $L$ is a face of $K$ on which $z$ takes at least $j+2$ distinct vertex values.
+\end{corollary}
+\begin{proof}
+Every projected vertex of positive depth lies on a ray through $R$ (joining it to the origin), so the whole projected polytope lies in the cone over $R$. If a horizontal functional $\xi$ exposes $L$ at its maximum on $R$ (allowing $\xi=0$ when $L=R$), then $\xi(x)-z\max_R\xi\le 0$ exposes the stated face of $K$. This face contains $C$, projects onto $L$ at depth $1$, has dimension $k+j+1$ (all kernel directions $E$ are present and the projected span has dimension $j+1$), and has $C$ as its minimizing face for $z$. Applying Theorem~\ref{thm:height} yields at least $(j+1)+1=j+2$ distinct vertex heights on this face.
+\end{proof}
+
+\subsection{Parallel facets}
+
+We now prove Theorem~\ref{thm:four-level} by induction on $d$. The case $d=1$ is immediate and $d=2$ follows from Lemma~\ref{lem:poly3}. Let $d\ge 3$ and suppose for contradiction that $K$ is a four-level $d$-polytope without triangular two-faces, not a parallelotope, with $I(K)\ge 2^d$. Set $p=d-1$. Every proper positive-dimensional face inherits both hypotheses and hence satisfies Theorem~\ref{thm:four-level} by induction.
+
+For any facet $B$ with slack $t$, let $C$ be the opposite supporting face at $t=1$, and call $B$ \emph{paired} if $C$ is a facet. If $t$ takes at most three values on $V(K)$, then Lemma~\ref{lem:first}(2) and Lemma~\ref{lem:tilt} give $I(K)\le I(B)+I(C)$, which is strictly less than $2^d$ unless both $B$ and $C$ are parallelotope facets; in that case either end alone illuminates the single intermediate layer (by reversing height if needed), so any common ambient light for two vertices within one end would save a direction. Hence every pair of distinct vertices within $B$, and every pair within $C$, is antipodal in $K$, and Lemma~\ref{lem:rigidity} forces $K$ to be a parallelotope, a contradiction.
+
+Thus every facet slack takes exactly four distinct values on $V(K)$. For any paired facet $B$ with opposite facet $C$, Lemma~\ref{lem:first}(2) implies that a cover of $B$ illuminates the lower intermediate layer and a cover of $C$ illuminates the upper intermediate layer, so tilting both gives $I(K)\le I(B)+I(C)$. Hence both members of every parallel facet pair must be parallelotopes.
+
+Moreover, $K$ must have at least one unpaired facet. Otherwise every facet is a parallelotope and therefore every two-face is a parallelogram. By Lemma~\ref{lem:blocks}, $K$ is a zonotope. Picking a basis among its segment generators expresses $K$ as the Minkowski sum of a full-dimensional parallelotope and a compact convex set, so Lemma~\ref{lem:corner} gives $I(K)<2^d$ unless $K$ itself is a parallelotope, a contradiction.
+
+\subsection{A half-width gap for all unpaired facets}\label{sec:gap}
+
+Fix an arbitrary unpaired facet $B$ with slack $t$ and opposite face $C$ at $t=1$, and denote the four vertex values of $t$ by $0<a<b<1$. We prove that
+\begin{equation}\label{eq:half}
+ b<\frac{1}{2}.
+\end{equation}
+Set $k=\dim C$, $E=\operatorname{lin}(C-C)$, and $q=p-k\ge 1$. By Theorem~\ref{thm:height}, $q+1=\operatorname{codim} C\le 3$, so $q\in\{1,2\}$. Reverse and rescale height by defining the depth
+\[
+ z=\frac{1-t}{1-b},\qquad D=\frac{1-a}{1-b},\qquad H=\frac{1}{1-b},
+\]
+so the vertex depths are $0<1<D<H$. Let $P$ be the projection of $K$ modulo $E$, sending $C$ to the origin $o=0$, with quotient coordinates $(x,z)$. Let $R$ be the full horizontal section of $P$ at depth $1$, of dimension $q\in\{1,2\}$ (the projection of the full section of $K$ at $t=b$, including crossings of edges). As in Corollary~\ref{cor:contact}, every horizontal section $P_Z$ of $P$ at depth $Z>0$ satisfies $P_Z\subseteq Z R$.
+
+\paragraph{Lifting quotient directions.}
+A relative cover of $B$ illuminates the vertices at $t=a$ by Lemma~\ref{lem:first}(2) and, after tilting, illuminates $B$. It remains to illuminate $C$ and the vertices at $t=b$. In the quotient $P$, their images are $o$ and the projections of the depth-one vertices. Any direction serves an interior point of $P$, and any horizontal direction serving a point of $R$ also serves it in $P$ (since $\relint R\subset\operatorname{int} P$).
+
+Given a finite list of quotient directions serving these targets in $P$, pair each lift $w$ of a quotient direction with every vector $v$ in a relative cover of $C$ (taking $v=0$ if $k=0$) via $v+\varepsilon w$. For a vertex $y$ at depth $1$, Lemma~\ref{lem:first}(2) supplies the endpoint $u\in C$ of its unique edge to $C$; picking $v$ serving $u$ in $C$ handles every incident outward facet normal at $y$ that is nonzero on $E$, while every incident normal vanishing on $E$ descends to a nonzero supporting normal at the projection of $y$ and is handled by $w$ when its projection serves that image. The same holds for every vertex $y\in C$ (with $u=y$ and a quotient direction serving $o$). Hence the vectors $v+\varepsilon w$ serve $C$ and the depth-one vertices for sufficiently small $\varepsilon>0$.
+
+Consequently, $P$ cannot have a list of $2^q$ lights serving $o$ and the depth-one targets that includes at least one horizontal light. Indeed, lifting such a list would cost at most $2^q I(C)\le 2^p$ lights: if $B$ is not a parallelotope this already gives $I(K)<2^d$, while if $B$ is a parallelotope we may perturb one lifted horizontal light slightly within the horizontal space so all its components in edge coordinates of $B$ are nonzero (retaining its ambient coverage by openness), lighting one corner of $B$ in its affine hull; completing to $2^p$ horizontal directions for $B$ (which also serve the $a$-layer by Lemma~\ref{lem:first}(2)) and tilting them by Lemma~\ref{lem:tilt} preserves all earlier ambient successes and yields at most $2^d-1$ directions in all.
+
+If $R$ were not a parallelotope, it would be a non-parallelogram polygon and hence illuminated by three horizontal lights (Lemma~\ref{lem:poly3}), which together with one direction for $o$ would give $4=2^q$ lights. Therefore $R$ is a parallelotope; by a horizontal linear change and a shear by a multiple of $z$ fixing $o$, take $R=[0,1]^q$.
+
+\paragraph{Omitting a corner and proving the gap.}
+For any corner $r$ of $R=[0,1]^q$, the depth-one targets other than $(r,1)$ can be illuminated by $2^q-1$ horizontal lights: reflect $R$ so $r=(1,\ldots,1)$ and take one vector in every open orthant except the all-negative one; a point with a zero coordinate is illuminated by a retained orthant pointing strictly inward at all active bounds, and any other point besides $r$ has some coordinate $i$ strictly below $1$, where the orthant with only coordinate $i$ positive succeeds (this includes $q=1$).
+
+Therefore every corner $r$ of $R$ appears among the projected depth-one targets, and no direction in $P$ illuminates both $o$ and $(r,1)$ (otherwise one direction for $o$ plus $2^q-1$ horizontal lights would suffice). In particular, for every $1<Z\le H$,
+\begin{equation}\label{eq:exclude}
+ \operatorname{int} P_Z\ \cap\ \bigl(r+(Z-1)\operatorname{int} R\bigr)=\varnothing,
+\end{equation}
+where interiors are taken horizontally. Indeed, a point $r+(Z-1)w$ in that intersection would yield the common light $(w,1)$: from $o$ its unit step lands in $\operatorname{int} P$, and from $(r,1)$ its step of length $Z-1$ lands in $\operatorname{int} P$ when $Z<H$, or in $\relint P_H$ when $Z=H$ (in which case a shorter step lands in $\operatorname{int} P$, since any supporting plane at a point of the open segment would contain both endpoints, yet only the bottom plane supports at the far endpoint).
+
+If $H\ge 2$, the closed translates $r+(H-1)R$ over corners $r\in\{0,1\}^q$ cover $HR=[0,H]^q$ (being products of $[0,H-1]$ and $[1,H]$). Since $P_H$ is the projection of the facet $B$ modulo the horizontal space $E$, it has full horizontal dimension $q$, so an interior point of $P_H$ avoiding the finitely many translate boundaries contradicts \eqref{eq:exclude}. Thus $H<2$, proving \eqref{eq:half}: for \emph{every} unpaired facet, any nonnegative affine height vanishing precisely on it takes all its nonmaximal vertex values strictly below half its maximum.
+
+\subsection{The final two quotient dimensions}
+
+Retain the unpaired facet $B$ and coordinates of Section~\ref{sec:gap}. For each $i\in\{1,\ldots,q\}$, the functions $x_i$ and $z-x_i$ are nonnegative on $K$ and vanish on facets (each zero set contains $C$ and projects over a full side of $R=[0,1]^q$ at depth $1$, hence has dimension $k+q=d-1$ by Corollary~\ref{cor:contact}).
+
+\paragraph{The square ($q=2$).}
+None of these four side facets is a parallelotope: its minimizing face for $z$ is $C$, of codimension $2$ in that facet, so at a corner in $C$ a parallelotope would have two edges with positive depth increments (each at least $1$), yielding a vertex of depth at least $2$, contradicting $H<2$. Hence all four side facets are unpaired.
+
+The side slack $x_1$ attains $1$ at a vertex projecting to a corner of $R$ with $x_1=1$, while its maximum on $K$ is at most $H<2$. By the half-width gap \eqref{eq:half} for the unpaired facet $\{x_1=0\}$, the value $1$ cannot be strictly below half the maximum, so $\max_K x_1=1$. However, by Corollary~\ref{cor:contact} the face over the edge $\{x_1=1\}$ of $R$ has at least three vertex depths, so it contains a vertex of depth $z\ge D>1$ with $x_1=z>1$, a contradiction.
+
+\paragraph{The segment ($q=1$).}
+Set $f=x_1$ and $g=z-x_1$. For each $1<Z\le H$, the exclusion \eqref{eq:exclude} forbids $(0,Z-1)$ and $(1,Z)$ from meeting $\operatorname{int} P_Z$. Since $P_Z$ is a nondegenerate interval inside $[0,Z]$ (note that $P_Z$ also contains $(Z/H)P_H$ by convexity from $o$), it must lie in $[Z-1,1]$. At depths at most $1$ we already have $0\le f,g\le 1$. Thus in $(f,g)$-coordinates, the polygon $P$ lies in $[0,1]^2$, contains $(0,0),(1,0),(0,1)$, and misses $(1,1)$ (as $f+g=z\le H<2$). In particular, $P$ is not a parallelogram, and its two edges at the origin extend along the axes to $(1,0)$ and $(0,1)$.
+
+If neither facet $\{f=0\}$ nor $\{g=0\}$ is paired, the half-width gap \eqref{eq:half} for both (with $\max f=\max g=1$) implies that every vertex on $B$ satisfies $f=1$ or $g=1$, since $f+g=H>1$ on $B$. Hence $f$ takes only the two values $1$ and $H-1$ on $V(B)$; both values occur because $\ker(\operatorname{lin} f)\cap\ker(\operatorname{lin} g)=E$ has dimension $k$ while $\dim B=k+1$. By Theorem~\ref{thm:height} applied to $B$, the face $B\cap\{f=1\}$ has dimension $k$. Since a vertex over $(1,0)$ has depth $1$ and lies outside $\operatorname{aff} B$, the face $\{f=1\}\cap K$ has dimension $k+1=d-1$, contradicting that $\{f=0\}$ is unpaired.
+
+Interchanging $f$ and $g$ if needed, we may therefore assume that $F_0=\{f=0\}\cap K$ and $F_1=\{f=1\}\cap K$ are opposite parallel facets, hence both parallelotopes. On the facet $\{g=0\}\cap K$, the depth $z$ takes only the two values $0$ and $1$, so by Theorem~\ref{thm:height} both extreme faces---namely $C$ and the fiber $X$ over $(1,0)$---have dimension $k$ and direction space $E$. Thus $C$ is a facet of $F_0$ and $X$ is a facet of $F_1$, so $C$ and $X$ are $k$-dimensional parallelotopes in parallel affine planes with direction space $E$.
+
+By Theorem~\ref{thm:bases} (taking $0$ if $k=0$), there exist $2^k$ vectors in $E$ illuminating both $C$ and $X$ in their own affine hulls. Every vertex of $F_0$ lies on $C$ or on its opposite parallel translate in $F_0$, and similarly in $F_1$ with $X$, so at every vertex of $F_0\cup F_1$ some vector $v$ in this list pairs strictly negatively with every incident outward normal nonzero on $E$. By Lemma~\ref{lem:first}(2) applied from $F_0$ or from $F_1$, the same holds at every vertex at an intermediate value of $f$ (there are at most two intermediate levels of $f$).
+
+Every remaining nonzero outward normal vanishes on $E$ and hence descends to a supporting normal of the non-parallelogram polygon $P$. By Lemma~\ref{lem:poly3}, take three lights illuminating $P$ and choose lifts $w$. As in Section~\ref{sec:gap}, the $3\cdot 2^k$ vectors $v+\varepsilon w$ illuminate all vertices of $K$ for a sufficiently small common $\varepsilon>0$. Since $d=k+2$, we have $3\cdot 2^k<2^d$, a final contradiction.
+
+For a parallelotope, its $2^d$ corners are pairwise antipodal and require $2^d$ lights. This completes the proof of Theorem~\ref{thm:four-level}.
+
+\section{Triangular two-faces at three levels and dimension three}\label{sec:triangles}
+
+This section proves Theorems~\ref{thm:budget} and~\ref{thm:three} and Corollary~\ref{cor:budget-hadwiger}.
+
+First note sharpness of Theorem~\ref{thm:budget} at $T_K=0$: a regular hexagon times $d-2$ segments is three-level, has only hexagon and parallelogram two-faces ($T_K=0$), and has illumination number $3\cdot 2^{d-2}$ (each light serves only one choice of segment endpoints, and on the regular hexagon the open vertex light cones have angle $2\pi/3$ with centers spaced $\pi/3$ apart, so each light serves at most two vertices while three lights cover disjoint pairs; compare Theorem~\ref{thm:count} and Boltyanski and Martini \cite[p.~315, case~(ii)]{BM}).
+
+\subsection{Transfer failures and triangle charges}
+
+Fix a facet $B$ of a three-level polytope $K$ and let $C$ be the face on its opposite parallel support. Call $B$ \emph{paired} if $C$ is a facet. All vertices outside $B\cup C$, when present, share a single intermediate height; we call them \emph{middle vertices}. At each middle vertex $x$, let $l(x)$ and $a(x)$ denote the numbers of neighbors of $x$ on $B$ and $C$ respectively (both positive, since incident edge vectors generate the tangent cone). Whenever $l(x)=1$ (or $a(x)=1$), Lemma~\ref{lem:first}(1) gives the first-layer transfer from the unique neighbor on $B$ (or $C$).
+
+\begin{lemma}\label{lem:charges}
+At every middle vertex $x$, there are at least $l(x)-1$ triangular two-faces with apex $x$ and an edge on $B$, and at least $a(x)-1$ triangular two-faces with apex $x$ and an edge on $C$. Moreover, every edge $xy$ of middle vertices such that $y-x\notin E=\operatorname{lin}(C-C)$ lies in a triangular two-face whose third vertex belongs to $C$.
+\end{lemma}
+\begin{proof}
+As in Lemma~\ref{lem:first}(2), the vertices of the vertex figure at $x$ strictly on the $B$-side of the middle hyperplane induce a connected graph; each edge of that induced graph produces a two-face containing $x$ and two edges to $B$, whose endpoints form an edge on $B$, hence a triangle. A spanning tree yields at least $l(x)-1$ such triangles, and the $C$-side is identical.
+
+Now normalize depth $z$ to $0$ on $C$, $1$ on middle vertices, and $H>1$ on $B$. For a horizontal edge $xy$ of middle vertices with $y-x\notin E$, the functionals exposing $xy$ form a relatively open subset of $(y-x)^\perp$, and no difference of distinct vertices of $C$ is parallel to $y-x$. Hence some functional $g$ exposing $xy$ at its maximum $M$ has a unique maximizer $u$ on $C$, with $m=g(u)<M$. Then $g-(M-m)z$ achieves its maximum on $K$ precisely on the triangle $\conv\{u,x,y\}$, extending the exposing argument of Theorem~\ref{thm:height}.
+\end{proof}
+
+Each triangle in the first two families has a unique middle vertex (identifying its apex), while each triangle in the third family has two middle vertices (identifying their edge). All these triangles are external to $B$ and $C$.
+
+\paragraph{Inductive setup.}
+We prove Theorem~\ref{thm:budget} (including strictness for $T_K>0$) by induction on $d\ge 2$. The planar case $d=2$ follows from Lemma~\ref{lem:poly3}. Let $d\ge 3$, let $K$ be a three-level nonbox $d$-polytope, and put $n=2^{d-1}$ and $T=T_K$. We want $I(K)\le 3n/2+T/2$, strictly if $T>0$. Every face inherits the three-level property, so by induction every nonempty proper $j$-face $A$ satisfies
+\begin{equation}\label{eq:cost}
+ I(A)\le 2^j+\tfrac{1}{2}T_A,\qquad
+ I(A)\le \tfrac{3}{4}\,2^j+\tfrac{1}{2}T_A\quad\text{if $A$ is not a box},
+\end{equation}
+both bounds strict whenever $T_A>0$ (counting points and segments as boxes).
+
+\subsection{An unpaired nonbox facet and its opposite face}\label{sec:quotient}
+
+Suppose $B$ is an unpaired facet that is not a box. Set $k=\dim C$ and $q=d-1-k\ge 1$. Cover $B$ with cost at most $3n/4+T_B/2$ and $C$ with cost at most $n/2^q+T_C/2$ (or $3n/2^{q+2}+T_C/2$ if $C$ is not a box). Tilting the cover of $B$ retains transfer to all middle vertices with $l(x)=1$. If there are no middle vertices, this already yields $I(K)<3n/2+T/2$. Otherwise use depths $0,1,H$ as above, tracking whether the inductive bound on $B$ was used so any strictness there carries through.
+
+Project $K$ along $E$ to a $(q+1)$-polytope $P$ sending $C$ to the origin $o$, and let $R$ be the full horizontal section of $P$ at depth $1$ (of dimension $q$, including crossing edges). As in Section~\ref{sec:gap}, $P$ lies in the cone over $R$, horizontal lights on $R$ work in $P$, and lifting a quotient direction illuminating $o$ (or any additional quotient direction) against a relative cover of $C$ via $v+\varepsilon w$ costs $I(C)$ and illuminates $C$ together with every middle vertex having $a(x)=1$ whose projection it illuminates (interior projections accept any direction).
+
+For each remaining unserved middle vertex $x$ (which necessarily has $l=l(x)\ge 2$), put $a=a(x)$ and let $h$ be the number of horizontal incident edges at $x$ with nonzero projection in $P$. By Lemma~\ref{lem:charges}, we allocate
+\begin{equation}\label{eq:units}
+ l+a-2+h/2
+\end{equation}
+triangle units to $x$ (assigning $1/2$ to each endpoint of a horizontal edge). Two triangle units pay for one individual light in the target bound $3n/2+T/2$. After paying individually wherever \eqref{eq:units} is at least $2$, every remaining unserved middle vertex satisfies
+\[
+ l=2,\qquad a=1,\qquad h\le 1.
+\]
+Since the incident edges at $x$ span $\R^d$, their projections span $\R^{q+1}$, so $l+a+h=3+h\ge q+1$. This immediately finishes $q\ge 4$.
+
+Whenever the projection $r$ of a remaining vertex is a vertex of $P$, its fiber $X_r$ is an exposed face of $K$ of dimension at most $k$. The internal triangles of distinct such fibers are disjoint, lie entirely at depth $1$, and are disjoint from the end triangles and from \eqref{eq:units}. For the $s_r$ remaining vertices in $X_r$, we may always use the cheaper of $s_r$ individual lights and a tilted relative cover of $X_r$.
+
+\paragraph{Three-dimensional section ($q=3$).}
+Each remaining vertex has $h=1$, so its four edges with nonzero projections project to a basis of $\R^4$; thus its projection $r$ is a vertex of $P$ (the projected tangent cone is pointed), and its fiber $X_r$ has dimension $k$ (the remaining edges span $E$). If any such $r$ exists, fix one and introduce coordinates $(A,U,V,D)$ on $P$ based at $r$ in the projected basis, measuring coefficients along the actual edges toward $C$, toward $B$ (two edges), and horizontally. These four coordinates are nonnegative on $P$ and each zero set lifts to a facet of $K$ (containing the $k$-dimensional fiber $X_r$ and projecting over three independent directions). Hence $U$ and $V$ each take at most three values on $V(P)$. Since $z=1-A+(H-1)(U+V)$, at depth $z=1$ the pair $(U,V)$ determines $A$; for each of the at most $9$ pairs, the remaining line contains at most $2$ vertices, giving at most $18$ relevant fibers. For each fiber, \eqref{eq:cost} gives
+\[
+ \min(s_r,\,n/8+T_{X_r}/2)\le \tfrac{3}{4}s_r+\tfrac{1}{32}n+\tfrac{1}{8}T_{X_r}.
+\]
+The term $3s_r/4$ is paid by \eqref{eq:units} ($3/2$ units per vertex), and the constant terms sum to at most $3n/4+n/8+18n/32<3n/2$.
+
+\paragraph{Polygon section ($q=2$).}
+Each edge inequality of the polygon $R$ lifts (homogenized in depth $z$) to a facet inequality of $K$, since the face over the cone on that edge contains $C$ and projects over two independent rays, giving dimension $k+2=d-1$.
+
+\emph{Case 1: $C$ is a box.} Using at most four horizontal lights for $R$ lifted against the $n/4$ relative lights of $C$ gives at most $n$ directions illuminating all $s$ remaining vertices. Comparing with $s$ individual lights gives cost at most $s/2+n/2$, which fits within $3n/2+T/2$ because each remaining vertex supplies at least $1$ triangle unit and the end constants are $3n/4$ and $n/4$. Moreover, if $R$ is not a parallelogram, Lemma~\ref{lem:poly3} uses at most $3$ horizontal lights ($3n/4$ lifted lights), saving $n/8$ after averaging.
+
+\emph{Case 2: $C$ is not a box.} Here the end constants are $3n/4$ and $3n/16$. Tilt the cover of $C$ using any single direction illuminating $o$ (for instance toward $\relint R$). We claim every remaining unserved projection is a vertex of $P$. Indeed, if $r$ is a vertex of $R$ whose ray from $o$ continues past $r$ in $P$, every supporting plane of $P$ at $r$ contains $o$, so the direction at $o$ serves $r$. The same holds in the relative interior of a side of $R$ if the face of $P$ over its cone reaches depth $H$ (then the relative interior of the side lies in the relative interior of that face). If instead that face misses depth $H$, its preimage in $K$ has vertices only at depths $0$ and $1$; at any vertex projecting into the relative interior of the side, its incident edges in that face all have nonpositive depth increments and must generate both directions along the side after projection, forcing $h\ge 2$, contrary to $h\le 1$. Interior points of $R$ are already served. Thus only vertices of $R$ where the ray from $o$ terminates at depth $1$ remain, and these are vertices of $P$.
+
+Any side slack of $R$ lifts to a facet slack of $K$, hence takes at most three values on these vertices, with at most two polygon vertices per level line; thus at most $6$ fibers remain. If every remaining vertex has $h=1$, each fiber costs at most
+\[
+ \min(s_r,\,n/4+T_{X_r}/2)\le \tfrac{3}{4}s_r+\tfrac{1}{16}n+\tfrac{1}{8}T_{X_r},
+\]
+paid by \eqref{eq:units} with constants $3n/4+3n/16+6n/16<3n/2$.
+
+If some remaining vertex has $h=0$, its three projected edge vectors form a basis of $\R^3$ and its fiber has dimension $k$. The coordinate along the edge toward $C$ vanishes on a facet of $K$ and, at depth $1$, vanishes only at the chosen projection (the other two basis vectors increase depth); the two other level values yield at most $4$ additional vertices, leaving at most $5$ fibers. Averaging gives
+\[
+ \min(s_r,\,n/4+T_{X_r}/2)\le \tfrac{1}{2}s_r+\tfrac{1}{8}n+\tfrac{1}{4}T_{X_r},
+\]
+with $n/8$ improved to $3n/32$ whenever $X_r$ is not a $k$-dimensional box by \eqref{eq:cost}. The remaining constant budget $3n/2-3n/4-3n/16=9n/16$ covers up to $4$ fibers, or $5$ fibers with at least two reductions. In the sole remaining case there are $5$ fibers of which at least $4$ are $k$-dimensional boxes. Then $R$ has at least $5$ vertices, so Lemma~\ref{lem:poly3} illuminates $R$ with $3$ lights, and some two of these four box projections share a light. By Theorem~\ref{thm:bases}, those two parallel $k$-box fibers share a common relative cover in $E$ of size $2^k=n/4$; adding a small multiple of a lift of their shared light to each vector serves both fibers together, so averaging with individual lights costs at most $(s_{r_1}+s_{r_2})/2+n/8$ for the pair. With the three other fibers, the four constant terms fit inside $9n/16$.
+
+Note that the entire $q\ge 2$ analysis uses \emph{no} assumption on paired facets elsewhere in $K$, and yields strict inequality whenever the inductive bound on $B$ is strict.
+
+\paragraph{Interval section ($q=1$).}
+For $q=1$ we assume the following extra condition (which will be established in Section~\ref{sec:paired} below before invoking $q=1$): \emph{for every pair of parallel facets of $K$, every triangular two-face has two vertices on one of those facets and its third vertex at the intermediate height between them.}
+
+Shear fixing $o$ and rescale horizontally so $R=[0,1]$ in horizontal coordinate $f$, and set $g=z-f$. Then $f,g\ge 0$ vanish on facets (each zero set contains $C$ and projects over a ray segment). Let the bottom section at depth $H$ be $[a,b]$ with $0\le a<b\le H$ (strict since $B$ is a facet). Interior points of $R$ are served by the cover of $C$. As in Section~\ref{sec:gap}, a direction $(w,1)$ illuminates $o$ and an endpoint $r\in\{0,1\}$ whenever
+\[
+ 0<w<1,\qquad a<r+(H-1)w<b.
+\]
+If $b-a>1$, taking $a/(H-1)<w<(b-1)/(H-1)$ illuminates both endpoints. Otherwise, if $a<H-1$ we serve $r=0$ (and $b<H$), while if $b>1$ we serve $r=1$ (and $a>0$). In each of these cases at most one endpoint remains, its ray misses $B$ so it is a vertex of $P$, and its fiber costs at most
+\begin{equation}\label{eq:onefiber}
+ \min(s_r,\,n/2+T_{X_r}/2)\le \tfrac{1}{2}s_r+\tfrac{1}{4}n+\tfrac{1}{4}T_{X_r},
+\end{equation}
+which suffices since $3n/4+n/2+n/4=3n/2$.
+
+It remains to treat $H-1\le a<b\le 1$. Here both endpoint rays miss $B$, $0\le f,g\le 1$ throughout $K$, and both $f,g$ are positive on $B$. If $\{f=0\}$ is paired, there can be no remaining vertex over $f=0$: its triangle with a base edge in $B$ has one vertex on $\{f=0\}$ and its other two vertices on $B$ (where $f>0$), so it neither has two vertices on $\{f=0\}$ nor has its third vertex at the intermediate height if the base edge lies on $\{f=1\}$, violating the condition on paired facets. The same holds for $\{g=0\}$, so if either side is paired then \eqref{eq:onefiber} suffices.
+
+Suppose neither $\{f=0\}$ nor $\{g=0\}$ is paired. Both $f$ and $g$ attain $0$ and $1$ on $V(K)$ (since the endpoint projections are vertices of $P$) and are nonconstant and positive on $B$, so each takes exactly two values on $V(B)$, one of which is $1$. Because $f+g=H<2$ on $B$, the vertices of $B$ partition into the disjoint faces $B_f=B\cap\{f=1\}$ and $B_g=B\cap\{g=1\}$. Each full maximizing face $\{f=1\}\cap K$ or $\{g=1\}\cap K$ has dimension at most $k$ (by nonpairing) and contains a depth-one vertex outside $\operatorname{aff} B$, so $\dim B_f,\dim B_g\le k-1$. Tilting relative covers of $B_f$ and $B_g$ inside $B$ produces a relative cover of $B$ costing at most
+\[
+ 2\cdot 2^{k-1}+\tfrac{1}{2}(T_{B_f}+T_{B_g})\le \tfrac{1}{2}n+\tfrac{1}{2}T_B,
+\]
+strict whenever $T_B>0$ (any triangle of $B$ either lies in $B_f$ or $B_g$, giving strictness by induction, or is missing from $T_{B_f}+T_{B_g}$). This new cover still transfers from $B$, so paying for both endpoint fibers via \eqref{eq:onefiber} yields constants $n/2+n/2+2(n/4)=3n/2$.
+
+\subsection{Paired facets and completion of Theorem~\ref{thm:budget}}\label{sec:paired}
+
+Consider any pair $B,C$ of opposite parallel facets. If an end is a box, place it at $t=0$ as the unit cube $[0,1]^p$ ($p=d-1$) and the other end at $t=1$. Each facet of that box is a ridge of $K$ lying in a unique second facet of $K$; normalizing those slacks by their restrictions to the box and shearing horizontal coordinates by multiples of $t$ puts them in the form
+\[
+ 0\le x_i\le 1+w_i t,\qquad 1\le i\le p.
+\]
+Call the box \emph{expanding} if some $w_i>0$. Then $n/2$ ambient lights illuminate that end: pair corners along coordinate $i$, take height speed $1$ and speed $w_i/2$ in coordinate $i$, and choose sufficiently large common inward speeds in the remaining coordinates of the pair. Both $i$-side slacks strictly increase, and every other incident slack besides $t$ involves another coordinate (a slack depending only on $x_i$ horizontally and vanishing at a corner would contain the same ridge of $K$) whose nonzero horizontal terms all contribute positively under inward motion on the cube. This normalization is done separately for each box end.
+
+\paragraph{A box without expansion.}
+Suppose some paired box end $B$ is not expanding ($w_i\le 0$ for all $i$), so $K\subseteq[0,1]^p\times[0,1]$. If every facet slack of $K$ involves at most one horizontal coordinate, all horizontal sections between $B$ and $C$ are coordinate boxes, as is $C$. One direction per horizontal open orthant ($n$ lights) serves both $B$ and the middle section (if present) and tilts into $K$. Since $K$ is not the full prism, some coordinate width of $C$ is strictly less than $1$; pairing the corners of $C$ along that coordinate allows a common translation of each pair into $\relint B$ (a shorter step is interior to $K$), using $n/2$ lights for $C$ and $3n/2$ lights in all (strict if $T>0$).
+
+Suppose instead some facet slack involves at least two horizontal coordinates. On $[0,1]^p$, a linear form with $m$ nonzero coefficients takes at least $m+1$ values, so $m=2$, and testing both orders of changing those two coordinates shows their coefficients have equal magnitude. The minimum on $B$ must be $0$ (else zero on the facet gives a fourth level), so after rescaling the slack is
+\[
+ L=d_i+d_j-\lambda t,
+\]
+where $d_i\in\{x_i,1-x_i\}$ and $d_j\in\{x_j,1-x_j\}$. We must have $\lambda>0$ (otherwise $\{L=0\}$ lies in two coordinate planes). Restricting to $B$ gives the three levels $0,1,2$. The facet $A=\{L=0\}\cap K$ is unpaired, with opposite face the $(d-3)$-box in $B$ where $d_i=d_j=1$.
+
+Because $L$ is nonconstant on $C$ and strictly below $2$ there, $L$ attains $0$ and $1$ on $C$, so $\lambda\le 1$. If $A$ were a box, its extreme faces in $t$ would be translates; since $d_i=d_j=0$ on its minimum face, $d_i=\alpha$ and $d_j=\beta$ would be constant on its maximum face, with $\alpha+\beta=\lambda$. Both $\alpha,\beta>0$ (else one vanishes at the center of $A$ by symmetry and hence on all of $A$, impossible), so $0<\alpha,\beta<1$. Because $x_i,x_j$ are facet slacks, $d_i$ takes values $0,\alpha,1$ and $d_j$ takes values $0,\beta,1$ on $V(K)$. Any vertex of $C$ outside $A$ then has $d_i+d_j=1+\alpha+\beta>\max(1+\alpha,1+\beta)$, forcing $(d_i,d_j)=(1,1)$ and confining the projection of $C$ to a segment, impossible for a facet.
+
+Thus $A$ is an unpaired nonbox facet whose opposite face is a $(d-3)$-box ($q=2$). In quotient coordinates $(u,v,w)=(1-d_i,1-d_j,\lambda t)$ with depth $z=2-L=u+v+w$, the section $R$ at depth $1$ lies in the nonnegative simplex and contains the entire edge $w=0$ from $B$, while every parallel segment at $w>0$ is shorter; thus $R$ is not a parallelogram. Applying Case~1 of the polygon section ($q=2$, which uses no hypothesis on paired facets) gives strict inequality with the $n/8$ saving.
+
+\paragraph{Averaging both orientations and conclusion.}
+We may now assume every paired box is expanding. For any parallel pair $B,C$, let $r_B,r_C$ count middle vertices having at least two neighbors on $B$ and $C$ respectively ($0$ if there is no middle layer). By Lemma~\ref{lem:charges}, $T_B+T_C+r_B+r_C\le T$. For each end $A\in\{B,C\}$, set $(U_A,V_A)=(n,n/2)$ if $A$ is a box and $U_A=V_A=I(A)$ otherwise, so $U_A+V_A\le 3n/2+T_A$ (strict if $T_A>0$). Transferring from $B$ and then reversing roles gives
+\[
+ I(K)\le U_B+V_C+r_B,\qquad I(K)\le V_B+U_C+r_C.
+\]
+Averaging yields $I(K)\le 3n/2+T/2$. Moreover, if $T>0$ and strictness fails, then $T_B=T_C=0$ and $r_B+r_C=T$, so every triangular two-face has an edge on $B$ or $C$ and its third vertex in the middle layer; this holds simultaneously for \emph{every} parallel pair of facets.
+
+To finish Theorem~\ref{thm:budget}: if $T=0$ and $K$ has no paired facets, pick any facet $B$; its cover transfers to all middle vertices (any failure would give a triangle), and the two ends cost at most $n+n/2=3n/2$. If $T>0$ and $I(K)\ge 3n/2+T/2$, then the paired-facet triangle condition just derived holds for all parallel pairs (vacuously if there are none). Choose any facet $B$ containing a triangular two-face (possible since $d\ge 3$). Then $T_B>0$, so $B$ is neither a box nor paired. Applying Section~\ref{sec:quotient} (which now has the paired-facet condition available for $q=1$) yields strict inequality by induction on $B$, a contradiction. This proves Theorem~\ref{thm:budget} and the $T_K\le 2^{d-1}$ part of Corollary~\ref{cor:budget-hadwiger}.
+
+\subsection{Seven lights in dimension three}
+
+\begin{proof}[Proof of Theorem~\ref{thm:three}]
+Suppose a three-level nonbox $3$-polytope $K$ requires at least $8$ lights. By Theorem~\ref{thm:budget}, $K$ has a triangular facet. By \cite[Corollary~1.4]{D}, every set of at most $10$ boundary points of a $3$-dimensional convex body other than a parallelotope can be illuminated by at most $7$ directions, so $K$ has at least $11$ vertices.
+
+\paragraph{The opposite polygon.}
+Take \emph{any} triangular facet $B$, with slack $t$ normalized to $[0,1]$ and opposite face $C$ at $t=1$. Three relative lights illuminate $B$ and transfer to every middle vertex with a single neighbor on $B$. Call the remaining middle vertices \emph{exceptions}. Each exception forms an adjacent triangular facet with a whole edge of $B$, and distinct exceptions use distinct edges (each edge belongs to only two facets). If an exception exists, the set $M$ of middle vertices has size at most $5$: the slack of its adjacent triangle is nonconstant on the middle plane, vanishes at a single vertex of $M$, and has at most two vertices on each of its other two level lines.
+
+If $\dim C\le 1$, then without exceptions $I(K)\le 3+2=5$, while with an exception $\card V(K)\le 3+5+2=10$, a contradiction. Thus $C$ is a polygon. If $C$ is not a parallelogram, $I(C)\le 3$, so there must be at least $2$ exceptions. If $C$ is a parallelogram, there must be at least $3$ exceptions: indeed, any two exceptions can be illuminated by two horizontal directions in distinct open orthants of the edge coordinates of $C$ (as in Lemma~\ref{lem:tree}; directly, pick a coordinate on which the two exceptions differ and an interior point of the middle section strictly between those two coordinate values, avoiding ties in the other coordinate, so the directions toward it have opposite signs in the chosen coordinate; for one exception use any generic interior direction), and completing the four orthants and tilting toward $B$ covers $C$ while retaining the exceptions, giving $7$ lights in all.
+
+The slack of each chosen adjacent triangle is strictly positive on $C$, so the vertices of $C$ lie on two parallel lines in the direction of the corresponding edge of $B$. Two exceptions give two distinct edge directions, forcing $C$ to be a triangle or a parallelogram (at most four intersection points, and with four the two pairs of parallel lines form opposite sides). A parallelogram admits only two such edge directions, precluding the three exceptions it would require. Hence $C$ is a triangle, there are $2$ or $3$ exceptions, $\card M=5$, and $\card V(K)=11$. In particular, \emph{every} triangular facet of $K$ has an opposite triangular facet.
+
+\paragraph{A grid in the middle plane.}
+Write $t=h$ on $M$, and choose two distinct exceptions with adjacent triangular facets having slacks $f,g$ normalized to $[0,1]$. Let $s\in(0,1)$ be the intermediate value of $f$. On $M$, the five values of $f$ must be $0,s,s,1,1$. On $C$, the values must be $s,s,1$ (since $f$ is nonconstant on $C$ and the opposite triangle of $\{f=0\}\cap K$ has only three vertices). Thus on $B$, the values of $f$ are $0,0,s$.
+
+The affine function $f'=f-s(t-h)/(1-h)$ is strictly positive on $B$, agrees with $f$ on $M$, and vanishes at the two vertices of $C$ with $f=s$ and at the unique zero of $f$ in $M$, hence defines a triangular facet. On $M$, $f'$ already takes the three values $0,s,1$, so its value $1-s$ at the third vertex of $C$ must equal $s$, giving $s=1/2$. On $B$, its minimum value is $sh/(1-h)>0$ and its maximum is larger by $1/2$, so three levels force $sh/(1-h)=1/2$, giving $h=1/2$. The same calculation applies to $g$.
+
+Because the two base edges of $B$ have distinct directions, $(f,g)$ gives affine coordinates in each horizontal plane. In these coordinates, the vertex lists on $B$ and $C$ are
+\[
+ B:\ (0,0),(\tfrac{1}{2},0),(0,\tfrac{1}{2}),\qquad
+ C:\ (\tfrac{1}{2},\tfrac{1}{2}),(1,\tfrac{1}{2}),(\tfrac{1}{2},1),
+\]
+since the minimizing edges of $f$ and $g$ on $C$ are distinct and intersect. At height $t=1/2$, the point $(1/2,1/2)$ is the midpoint of $(1/2,0)\in B$ and $(1/2,1)\in C$, so it cannot be a vertex of $M$. Two vertices of $M$ account for $f=0$ and $g=0$; the remaining three vertices of $M$ must therefore occupy $(1/2,1)$, $(1,1/2)$, and $(1,1)$.
+
+Finally, consider the affine function $\frac{1}{2}+3t-f-g$. It is nonnegative on all $11$ vertices and vanishes on the edge joining $(1/2,0)$ and $(0,1/2)$ in $B$ together with $(1,1)\in M$, hence defines a facet of $K$. Yet it takes values $0,1/2$ on $B$ and $2,5/2$ on $C$---four distinct values---contradicting that $K$ is three-level. This proves Theorem~\ref{thm:three} and completes Corollary~\ref{cor:budget-hadwiger}.
+\end{proof}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{99}\raggedright
+\bibitem{AHZ} D. Aiger, S. Har-Peled and G. \v{Z}u\v{z}i\'c,
+\emph{Hadwiger's covering conjecture in three dimensions},
+arXiv:2611.32334 (2026).
+\bibitem{AFS} S. Artstein-Avidan, T. Falah and B. A. Slomka,
+\emph{Vertex generated polytopes},
+Pure Appl. Funct. Anal. \textbf{10} (2025), no.~5, 1171--1192
+(lemmas numbered as in arXiv:2407.20604v1).
+\bibitem{Bo} V. G. Boltyanski,
+\emph{The problem of illuminating the boundary of a convex body},
+Izv. Mold. Fil. Akad. Nauk SSSR (1960), no.~10 (76), 77--84 (in Russian).
+\bibitem{BM} V. Boltyanski and H. Martini,
+\emph{Covering belt bodies by smaller homothetical copies},
+Beitr. Algebra Geom. \textbf{42} (2001), 313--324.
+\bibitem{dB} N. G. de Bruijn, C. van Ebbenhorst Tengbergen and D. Kruyswijk,
+\emph{On the set of divisors of a number},
+Nieuw Arch. Wiskunde (2) \textbf{23} (1951), 191--193.
+\bibitem{D} D. Goel,
+\emph{Hadwiger's (1957) Illumination Conjecture Holds for Polytopes Where No Direction Illuminates Three Vertices},
+Zenodo, December 28, 2026,
+\href{https://doi.org/10.5281/zenodo.25705722}{doi:10.5281/zenodo.25705722}.
+\bibitem{GM} I. Ts. Gohberg and A. S. Markus,
+\emph{A problem on covering of convex figures by similar figures},
+Izv. Mold. Fil. Akad. Nauk SSSR (1960), no.~10 (76), 87--90 (in Russian).
+\bibitem{Go} Y. Gorodzha,
+\emph{Fractional illumination and the optimal exponential rate in Hadwiger's covering conjecture},
+arXiv:2609.23913v1 (2026).
+\bibitem{H} H. Hadwiger,
+\emph{Ungel\"oste Probleme, Nr. 20},
+Elem. Math. \textbf{12} (1957), 121.
+\bibitem{Ko} S. Korsky,
+\emph{Illuminating convex bodies with $O(d2^d)$ directions},
+Hexagon 2612.07713v1 (2026).
+\bibitem{LW} B. Lemmens and L. White,
+\emph{On the complexity of detecting positive eigenvectors of nonlinear cone maps},
+Involve \textbf{12} (2019), 141--150.
+\bibitem{L} F. W. Levi,
+\emph{\"Uberdeckung eines Eibereiches durch Parallelverschiebung seines offenen Kerns},
+Arch. Math. (Basel) \textbf{6} (1955), 369--370.
+\bibitem{MS} H. Martini and V. Soltan,
+\emph{Combinatorial problems on the illumination of convex bodies},
+Aequationes Math. \textbf{57} (1999), 121--152.
+\bibitem{S} G. C. Shephard,
+\emph{Polytopes with centrally symmetric faces},
+Canad. J. Math. \textbf{19} (1967), 1206--1213.
+\bibitem{W} S. Wu,
+\emph{Five antipodal points and the illumination of a three-dimensional convex body},
+arXiv:2612.08811v1 (2026).
+\end{thebibliography}
+
+\end{document}
