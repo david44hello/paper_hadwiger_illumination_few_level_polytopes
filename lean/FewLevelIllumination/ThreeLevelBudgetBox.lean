@@ -3,6 +3,13 @@ module
 
 public import FewLevelIllumination.ThreeLevelBudgetBase
 
+/-!
+# Section 6.2–6.3: Box-Case and Geometry Helpers for the Triangle-Budget Induction
+
+Intermediate structural and geometric lemmas supporting the inductive step of Theorem 1.3
+(helper lemmas only; the complete proof of `theorem_1_3_proof` is in `ThreeLevelBudget.lean`).
+-/
+
 @[expose] public section
 
 namespace FewLevelIllumination

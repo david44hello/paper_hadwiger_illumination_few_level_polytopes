@@ -7,23 +7,20 @@ public import Mathlib.Analysis.LocallyConvex.Separation
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 /-!
-# Polytope Facet Representation, Direction Heights, and Max-Determinant Coordinates
+# Polytope Facet Representation and Normalized Direction Heights
 
-Provides the coordinate-free polytope machinery needed for Theorems 1.1 and 1.4:
+Intermediate geometric lemmas providing the coordinate-free polytope facet machinery used by
+downstream proof modules (helper lemmas only; no top-level compared paper theorems):
 1. Every exposed face of a V-polytope `K = convexHull ℝ S` is `convexHull ℝ (S ∩ F)`,
    so `{F | IsFacet K F}` and `facetDirections K` are finite.
-2. Every facet direction `W ∈ facetDirections K` admits a normalized direction height
+2. Linear functionals on `vectorSpan ℝ K` vanishing on a codimension-1 subspace are scalar
+   multiples of any nonzero such functional (`linear_eq_smul_of_codim_one`).
+3. Every facet direction `W ∈ facetDirections K` admits a normalized direction height
    `IsDirectionHeight K W h`, and every direction height takes values `0` or `1` on every
    facet in its parallel class.
-3. **V-polytope ⇒ Facet H-representation:** `K` equals the intersection of the `[0, 1]`-slabs
-   of any complete family of direction heights inside `affineSpan ℝ K`.
-4. **Max-determinant height coordinates:** linear parts of direction heights span the dual of
-   `vectorSpan ℝ K`, so a determinant-maximizing `d`-tuple `σ` has `det ≠ 0`, defines an affine
-   coordinate isomorphism `Ψ : (Fin d → ℝ) →ᵃ[ℝ] affineSpan ℝ K`, and satisfies the `1 × 1` and
-   `2 × 2` minor bounds (1) of Section 2 (`|a_i| ≤ 1`, `|b_i| ≤ 1`, `|a_i b_j - a_j b_i| ≤ 1`).
-5. **Simple vertices:** at a simple vertex `v`, its `d` incident facet functionals have linearly
-   independent linear parts on `vectorSpan ℝ K`, giving affine coordinates `[0, 1]^d` when every
-   facet has a parallel mate.
+4. **V-polytope ⇒ Facet H-representation:** `K` equals the intersection of the `[0, 1]`-slabs
+   of any complete family of direction heights inside `affineSpan ℝ K`
+   (`polytope_eq_inter_directionHeights`).
 -/
 
 @[expose] public section
@@ -138,8 +135,9 @@ section DirectionHeights
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
 
-/-- Any two linear functionals on `vectorSpan ℝ K` that vanish on a codimension-1 subspace `W`
-are scalar multiples of each other on `vectorSpan ℝ K`. -/
+/-- If `ℓ₁` and `ℓ₂` are linear functionals on `E` vanishing on a codimension-1 subspace
+`W ≤ vectorSpan ℝ K` and `ℓ₁` is nonzero on `vectorSpan ℝ K` (`h1ne`), then `ℓ₂` is a scalar
+multiple of `ℓ₁` on `vectorSpan ℝ K`. -/
 theorem linear_eq_smul_of_codim_one {K : Set E} {W : Submodule ℝ E}
     (hWle : W ≤ vectorSpan ℝ K) (hWdim : Module.finrank ℝ W + 1 = affineDim K)
     {ℓ₁ ℓ₂ : E →ₗ[ℝ] ℝ} (h1W : ∀ v ∈ W, ℓ₁ v = 0) (h2W : ∀ v ∈ W, ℓ₂ v = 0)

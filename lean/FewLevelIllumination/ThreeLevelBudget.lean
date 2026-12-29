@@ -5,6 +5,16 @@ public import FewLevelIllumination.ThreeLevelBudgetBase
 public import FewLevelIllumination.ThreeLevelBudgetBox
 public import FewLevelIllumination.OrthantBases
 
+/-!
+# Section 6.3: Complete Inductive Proof of Theorem 1.3 (Half-Triangle Illumination Bound)
+
+Completes the strong induction on dimension (using the triangle-charge and box-case helpers from
+`ThreeLevelBudgetBase.lean` and `ThreeLevelBudgetBox.lean`) and proves the complete compared
+declaration `theorem_1_3_proof` (`\label{thm:budget}`): for every three-level non-parallelotope
+`d`-polytope (`d ≥ 2`), `I(K) ≤ 3 · 2^{d-2} + T_K / 2`, strict when `T_K > 0`, and sharp when
+`T_K = 0` (via `budget_sharp_example`).
+-/
+
 @[expose] public section
 
 namespace FewLevelIllumination

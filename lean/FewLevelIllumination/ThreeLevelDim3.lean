@@ -7,12 +7,20 @@ public import Mathlib.Tactic.Module
 /-!
 # Section 6.4: Seven Lights in Dimension Three and Corollary 1.5
 
-Proves:
-- `theorem_1_4_proof` (`\label{thm:three}`): Every three-level non-parallelotope `3`-polytope
-  can be illuminated by at most `7` directions, given `[6, Corollary 1.4]` (`TenPointIllumination3D`)
-  via the middle-plane `11`-vertex grid obstruction,
-- `corollary_1_5_proof` (`\label{cor:budget-hadwiger}`): Every three-level `d`-polytope (`d ≥ 2`)
-  with `T_K ≤ 2^{d-1}` or `d = 3` satisfies `I(K) ≤ 2^d` with equality iff `K` is a parallelotope.
+Intermediate 3-dimensional lemmas and complete compared theorem proofs:
+- Intermediate lemmas (`grid_obstruction3` and surrounding three-level `3`-polytope lemmas):
+  unconditionally rule out `11` or more vertices on any three-level non-parallelotope `3`-polytope
+  requiring at least `8` lights (library lemmas only, not among the 18 compared declarations),
+- Complete theorem `theorem_1_4_proof` (`\label{thm:three}`): Every three-level non-parallelotope
+  `3`-polytope can be illuminated by at most `7` directions, given the explicit published input
+  `[6, Corollary 1.4]` (`TenPointIllumination3D`),
+- Complete theorem `corollary_1_5_budget_proof` (`\label{cor:budget-hadwiger}`, triangle-budget
+  branch): Unconditionally (zero external inputs), every three-level `d`-polytope (`d ≥ 2`) with
+  `T_K ≤ 2^{d-1}` satisfies `I(K) ≤ 2^d` with equality iff `K` is a parallelotope,
+- Complete theorem `corollary_1_5_proof` (`\label{cor:budget-hadwiger}`, combined): Every
+  three-level `d`-polytope (`d ≥ 2`) with `T_K ≤ 2^{d-1}` or `d = 3` satisfies `I(K) ≤ 2^d` with
+  equality iff `K` is a parallelotope, taking `TenPointIllumination3D` as an explicit premise for
+  the `d = 3` branch.
 -/
 
 @[expose] public section

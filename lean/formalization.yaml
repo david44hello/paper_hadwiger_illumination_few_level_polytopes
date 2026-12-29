@@ -49,7 +49,7 @@ sources:
   type: paper
   location: https://doi.org/10.5281/zenodo.25705722
   relationship: other
-  note: "Corollary 1.4 supplies the typed hypothesis TenPointIllumination3D used solely in theorem_1_4 and the d = 3 branch of corollary_1_5."
+  note: "Corollary 1.4 supplies the external mathematical hypothesis TenPointIllumination3D, which is assumed as an explicit typed premise (not proved in this repository and not declared as a Lean axiom) solely in theorem_1_4 and the d = 3 branch of corollary_1_5."
 prover:
   name: Lean
   version: v4.37.1
@@ -195,7 +195,7 @@ alignment:
     module: RegistryChallenge
     status: proved
   - source: >-
-      Corollary 5.1, version 1. Cone contact height bound affineDim L + 2 <= (z '' V(F)).ncard over exposed faces L of the depth-1 quotient section R.
+      Corollary 5.1, version 1. On a nonempty polytope K without triangular two-faces and a nonnegative affine function z vanishing on C = minFace K z with first positive vertex value normalized to 1, every exposed face L of the depth-1 quotient section R lifts to an exposed face F of K satisfying affineDim L + 2 <= (z '' V(F)).ncard.
     lean: FewLevelIllumination.Paper.corollary_5_1
     module: RegistryChallenge
     status: proved

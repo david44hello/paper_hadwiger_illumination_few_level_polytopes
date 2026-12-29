@@ -70,7 +70,10 @@ def Illuminates (K : Set E) (V : Set E) : Prop :=
   IlluminatesSet K V (intrinsicFrontier ℝ K)
 
 open scoped Classical in
-/-- Minimum number `m(Y)` of directions illuminating a subset `Y ⊆ ∂K` (0 if `Y` is empty). -/
+/-- Minimum number `m(Y)` of directions illuminating a finitely illuminable subset `Y ⊆ ∂K`
+(`0` if `Y` is empty, or by Lean's totalized `ℕ`-infimum `sInf ∅ = 0` when no finite
+illuminating set exists; finite illuminability is proved separately for finite-dimensional
+convex bodies in `Basic.lean`). -/
 noncomputable def minLights (K : Set E) (Y : Set E) : ℕ :=
   if Y.Nonempty then
     sInf {n : ℕ | ∃ V : Finset E, V.card ≤ n ∧ IlluminatesSet K (V : Set E) Y}
@@ -125,8 +128,10 @@ def IsFacet (K F : Set E) : Prop :=
 def facetDirections (K : Set E) : Set (Submodule ℝ E) :=
   {W | ∃ F, IsFacet K F ∧ vectorSpan ℝ F = W}
 
-/-- An affine height associated with a facet direction `W`: range `[0, 1]` on `K`,
-constant on every facet with direction `W`. -/
+/-- Normalized affine height on `K` with range `[0, 1]` that is constant on every facet of `K`
+whose direction subspace equals `W`. This predicate does not itself assert `W ∈ facetDirections K`
+(otherwise the constancy condition is vacuous); facet-direction membership is supplied as a
+separate hypothesis where needed. -/
 def IsDirectionHeight (K : Set E) (W : Submodule ℝ E) (h : E →ᵃ[ℝ] ℝ) : Prop :=
   h '' K = Set.Icc (0 : ℝ) 1 ∧
     ∀ F, IsFacet K F → vectorSpan ℝ F = W → ∃ c : ℝ, ∀ x ∈ F, h x = c
@@ -157,17 +162,22 @@ def HasNoTriangularTwoFace (K : Set E) : Prop :=
 noncomputable def triangularTwoFaceCount (K : Set E) : ℕ :=
   {F : Set E | IsTwoFace K F ∧ IsTriangle F}.ncard
 
-/-- A polytope `K` is `k`-level if every facet slack takes at most `k` distinct values on `V(K)`. -/
+/-- The `k`-level condition on facet slacks: every facet slack takes at most `k` distinct values
+on `V(K)` (does not itself assert `IsPolytope K`, which is supplied separately). -/
 def IsKLevel (k : ℕ) (K : Set E) : Prop :=
   ∀ F, IsFacet K F → ∀ φ : E →ᵃ[ℝ] ℝ,
     (∀ x ∈ K, 0 ≤ φ x) → F = {x ∈ K | φ x = 0} →
     (φ '' {v | IsVertex K v}).ncard ≤ k
 
-/-- Three-level polytope (`k = 3`). -/
+/-- Three-level condition (`IsKLevel 3`): every facet slack takes at most `3` distinct values on
+`V(K)`. Does not itself assert `IsPolytope K`; polytopality is supplied separately in the
+theorem hypotheses. -/
 def IsThreeLevel (K : Set E) : Prop :=
   IsKLevel 3 K
 
-/-- Four-level polytope (`k = 4`). -/
+/-- Four-level condition (`IsKLevel 4`): every facet slack takes at most `4` distinct values on
+`V(K)`. Does not itself assert `IsPolytope K` or existence of facets; polytopality is supplied
+separately in the theorem hypotheses. -/
 def IsFourLevel (K : Set E) : Prop :=
   IsKLevel 4 K
 
@@ -177,7 +187,11 @@ def AreAntipodal (K : Set E) (x y : E) : Prop :=
   x ∈ K ∧ y ∈ K ∧
     ∃ ℓ : E →ₗ[ℝ] ℝ, (∀ z ∈ K, ℓ x ≤ ℓ z ∧ ℓ z ≤ ℓ y) ∧ ℓ x < ℓ y
 
-/-- Maximum cardinality of a pairwise antipodal finite subset of `K`. -/
+/-- Supremum in `ℕ` of cardinalities of finite pairwise antipodal subsets of `K`. When the set
+of attainable cardinalities is bounded and nonempty (as proved separately on finite-dimensional
+convex bodies and the compared product family in `VertexGenerated.lean`), this is the maximum
+cardinality of a pairwise antipodal finite subset of `K`; without boundedness, `sSup` on `ℕ`
+defaults to `0`. -/
 noncomputable def maxAntipodalCard (K : Set E) : ℕ :=
   sSup {n : ℕ | ∃ A : Finset E, A.card = n ∧ (A : Set E) ⊆ K ∧
     ∀ x ∈ A, ∀ y ∈ A, x ≠ y → AreAntipodal K x y}
@@ -215,8 +229,10 @@ def IsParallelogram (F : Set E) : Prop :=
 def IsCentrallySymmetric (F : Set E) : Prop :=
   ∃ c : E, ∀ x : E, x ∈ F ↔ (2 : ℝ) • c - x ∈ F
 
-/-- The vertices of a face `F` lie on two parallel lines (for a 2-face, an affine function
-takes exactly two distinct values on its vertices). -/
+/-- Bare two-level vertex condition: some affine function takes exactly two distinct values on
+the vertices of `F` (so `V(F)` lies on two parallel hyperplanes in general, without imposing
+a dimension bound on `F`). When combined with a separate two-face hypothesis (`affineDim F = 2`,
+as in `theorem_1_8`), those two fibers are two parallel lines in `affineSpan ℝ F`. -/
 def VerticesOnTwoParallelLines (F : Set E) : Prop :=
   ∃ φ : E →ᵃ[ℝ] ℝ, (φ '' {v | IsVertex F v}).ncard = 2
 
@@ -306,8 +322,11 @@ noncomputable def translateMeasure (μ : MeasureTheory.Measure (Fin d → ℝ)) 
     MeasureTheory.Measure (Fin d → ℝ) :=
   μ.map (fun t => t + y)
 
-/-- The domination mass `V_μ(Y)`: least total mass of a Borel measure dominating every `μ_y`
-for `y ∈ Y` (computed via Radon–Nikodym densities with respect to `ν = ∑_{y ∈ Y} μ_y`; `0` if `Y = ∅`). -/
+/-- Real-valued Radon–Nikodym integral `V_μ(Y)` computed against `ν = ∑_{y ∈ Y} μ_y` via
+`ENNReal.toReal` (`0` if `Y = ∅`, or if the extended integral is infinite). When `μ` is a
+Borel probability measure (as assumed in `theorem_1_9`, and justified in `TransitiveOrder.lean`),
+the integral is finite and equals the least total mass of a Borel measure dominating every
+translate `μ_y` for `y ∈ Y`. -/
 noncomputable def measureUnionMass (μ : MeasureTheory.Measure (Fin d → ℝ))
     (Y : Finset (Fin d → ℝ)) : ℝ :=
   let ν : MeasureTheory.Measure (Fin d → ℝ) := ∑ y ∈ Y, translateMeasure μ y
@@ -470,9 +489,10 @@ theorem corollary_1_5_budget
       (illuminationNumber K = 2 ^ (affineDim K) ↔ IsParallelotope K) := by
   sorry
 
-/-- **Corollary 1.5 (`\label{cor:budget-hadwiger}`):** Combined statement (`T_K ≤ 2^{d-1}` or
-`d = 3`); conditional on published input `[6, Corollary 1.4]` (`TenPointIllumination3D`) for the
-`d = 3` branch. -/
+/-- **Corollary 1.5 (`\label{cor:budget-hadwiger}`):** For every three-level `d`-polytope `K`
+(`d ≥ 2`) with either `T_K ≤ 2^{d-1}` or `d = 3`, `I(K) ≤ 2^d` with equality precisely for
+parallelotopes; conditional on published input `[6, Corollary 1.4]` (`TenPointIllumination3D`)
+for the `d = 3` branch. -/
 theorem corollary_1_5 (hD : TenPointIllumination3D)
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     {K : Set E} (hPoly : IsPolytope K) (hd : 2 ≤ affineDim K) (h3 : IsThreeLevel K)
@@ -644,9 +664,12 @@ theorem proposition_3_6 {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [
       (illuminationNumber K = 2 ^ (affineDim K) ↔ IsParallelotope K) := by
   sorry
 
-/-- **Corollary 5.1 (`\label{cor:contact}`):** Cone contact height bound over exposed faces of
-the depth-1 section `R` under the shifted affine quotient projection `π(x) = W.mkQ (x - p₀)`
-placing the minimizing face `C = minFace K z` at the origin. -/
+/-- **Corollary 5.1 (`\label{cor:contact}`):** On a nonempty polytope `K` without triangular
+two-faces and a nonnegative affine function `z` vanishing on `C = minFace K z` whose first
+positive vertex value is normalized to `1` (`∃ v ∈ V(K), z v = 1` and
+`∀ v ∈ V(K), 0 < z v → 1 ≤ z v`), every exposed face `L` of the depth-1 section `R` under the
+shifted affine quotient projection `π(x) = W.mkQ (x - p₀)` lifts to an exposed face `F` of `K`
+with at least `affineDim L + 2` distinct vertex values of `z`. -/
 theorem corollary_5_1 {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     {K : Set E} (hPoly : IsPolytope K) (hKne : K.Nonempty)
     (hNoTri : HasNoTriangularTwoFace K) (z : E →ᵃ[ℝ] ℝ)

@@ -7,14 +7,16 @@ public import FewLevelIllumination.FourLevelHeight
 /-!
 # Section 2 Preliminary Lemma 2.5: First-Layer Transfer
 
-Proves Lemma 2.5 (`\label{lem:first}`):
+Intermediate geometric lemmas proving Lemma 2.5 (`\label{lem:first}`) and its first-layer
+transfer corollary (helper lemmas only; no top-level compared paper theorems):
 1. If every strictly descending edge path from a vertex `x` (`0 < t(x) < max_K t`) to the
    minimizing face `A = minFace K t` ends at the same vertex `u ∈ A`, then every affine
    functional maximized on `K` at `x` restricts on `A` to a functional maximized at `u`; in
    particular, when `A` is a facet, every relative light serving `u` in `A` illuminates `x` in `K`.
-2. If `K` has no triangular two-face and `x` is a vertex at the first positive vertex height
-   above `A`, then there is a unique descending edge from `x`, ending at some `u ∈ A`, so (1)
-   holds.
+2. If `K` has dimension `≥ 2` and no triangular two-face, and `x` is a vertex at the first
+   positive vertex height above `A` that is strictly below the maximum height on `K`
+   (`∃ y ∈ K, t x < t y`, `hxtmax`), then there is a unique descending edge from `x`, ending at
+   some `u ∈ A`, so (1) applies when `A` is a facet.
 -/
 
 @[expose] public section
@@ -1347,9 +1349,10 @@ theorem lemma_2_5_part1 {K : Set E} (hPoly : IsPolytope K) (hd : 2 ≤ affineDim
       nlinarith [(hFφ j).2.1 u hu.1.1]
   · exact hpos
 
-/-- **Lemma 2.5(2) (`\label{lem:first}`):** If `K` has no triangular two-face and `x` is a vertex
-at the first positive vertex height above `A = minFace K t`, then `x` has a unique descending edge
-neighbor `u ∈ A`, and the conclusions of part (1) hold for `u`. -/
+/-- **Lemma 2.5(2) (`\label{lem:first}`):** If `K` has dimension `≥ 2` and no triangular
+two-face, and `x` is a vertex at the first positive vertex height above `A = minFace K t`
+strictly below the maximum height on `K` (`∃ y ∈ K, t x < t y`), then `x` has a unique
+descending edge neighbor `u` (which lies in `A`), so part (1) applies when `A` is a facet. -/
 theorem lemma_2_5_part2 {K : Set E} (hPoly : IsPolytope K) (hd : 2 ≤ affineDim K)
     (hNoTri : HasNoTriangularTwoFace K)
     (t : E →ᵃ[ℝ] ℝ) (ht0 : ∀ z ∈ K, 0 ≤ t z) (hA0 : ∀ z ∈ minFace K t, t z = 0)
@@ -1541,9 +1544,10 @@ theorem lemma_2_5_part2 {K : Set E} (hPoly : IsPolytope K) (hd : 2 ≤ affineDim
     rw [hF_verts, Set.ncard_insert_of_notMem (by simp [hxv₁.2.2.1, hxv₂.2.2.1]), Set.ncard_pair hv12]
   exact hNoTri F hF2 ⟨hF2.1.isPolytope hPoly, hF2.2, hF_card⟩
 
-/-- Direct consequence of Lemma 2.5(1)+(2): on a polytope without triangular two-faces, every
-vertex `x` at the first positive vertex height above a facet `A` has a unique descending neighbor
-`u ∈ A` such that every relative light serving `u` in `A` illuminates `x` in `K`. -/
+/-- Direct consequence of Lemma 2.5(1)+(2): on a polytope of dimension `≥ 2` without triangular
+two-faces, every vertex `x` at the first positive vertex height above a facet `A = minFace K t`
+that is strictly below the maximum height on `K` (`∃ y ∈ K, t x < t y`) has a unique descending
+neighbor `u ∈ A` such that every relative light illuminating `u` in `A` illuminates `x` in `K`. -/
 theorem first_layer_transfer_of_no_triangle {K : Set E} (hPoly : IsPolytope K)
     (hd : 2 ≤ affineDim K) (hNoTri : HasNoTriangularTwoFace K)
     (t : E →ᵃ[ℝ] ℝ) (ht0 : ∀ z ∈ K, 0 ≤ t z) (hA0 : ∀ z ∈ minFace K t, t z = 0)
