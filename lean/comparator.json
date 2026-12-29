@@ -1,0 +1,30 @@
+{
+  "challenge_module": "RegistryChallenge",
+  "solution_module": "RegistrySolution",
+  "definition_names": [],
+  "theorem_names": [
+    "FewLevelIllumination.Paper.theorem_1_1",
+    "FewLevelIllumination.Paper.theorem_1_2",
+    "FewLevelIllumination.Paper.theorem_1_2_sharp",
+    "FewLevelIllumination.Paper.theorem_5_3_half_width_gap",
+    "FewLevelIllumination.Paper.theorem_1_3",
+    "FewLevelIllumination.Paper.theorem_1_4",
+    "FewLevelIllumination.Paper.corollary_1_5_budget",
+    "FewLevelIllumination.Paper.corollary_1_5",
+    "FewLevelIllumination.Paper.theorem_1_6",
+    "FewLevelIllumination.Paper.theorem_1_7",
+    "FewLevelIllumination.Paper.theorem_1_8",
+    "FewLevelIllumination.Paper.theorem_1_9",
+    "FewLevelIllumination.Paper.theorem_1_10",
+    "FewLevelIllumination.Paper.theorem_1_11",
+    "FewLevelIllumination.Paper.theorem_1_12",
+    "FewLevelIllumination.Paper.corollary_3_5",
+    "FewLevelIllumination.Paper.proposition_3_6",
+    "FewLevelIllumination.Paper.corollary_5_1"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}
