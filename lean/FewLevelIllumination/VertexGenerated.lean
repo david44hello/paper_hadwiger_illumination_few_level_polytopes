@@ -6,16 +6,17 @@ public import FewLevelIllumination.FactorSplitting
 /-!
 # Section 4.3: Vertex-Generated Three-Level Polytopes, Exact Illumination Counts, and Theorem 1.8
 
-Proves:
-- `lemma_4_4` (`\label{lem:list}`): A vertex-generated three-level polygon is affinely
-  equivalent to a square, `H`, or `Z_3`,
-- `theorem_1_6_proof` (`\label{thm:classification}`): Four-way equivalence characterizing
-  vertex-generated three-level polytopes, plus three-levelness of every `vgProduct`,
-- `theorem_1_7_proof` (`\label{thm:count}`): Exact maximum antipodal cardinality and
-  illumination number `2^a 3^b ∏ C(k_ℓ, ⌊k_ℓ/2⌋)` (via self-contained de Bruijn–van Ebbenhorst
+Intermediate lemma and complete compared theorem proofs:
+- Intermediate lemma `lemma_4_4` (`\label{lem:list}`): A vertex-generated three-level polygon
+  is affinely equivalent to a square, `H`, or `Z_3`,
+- Complete theorem `theorem_1_6_proof` (`\label{thm:classification}`): Four-way equivalence
+  characterizing vertex-generated three-level polytopes, plus three-levelness of every `vgProduct`,
+- Complete theorem `theorem_1_7_proof` (`\label{thm:count}`): Exact maximum antipodal cardinality
+  and illumination number `2^a 3^b ∏ C(k_ℓ, ⌊k_ℓ/2⌋)` (via self-contained de Bruijn–van Ebbenhorst
   Tengbergen–Kruyswijk symmetric-chain induction) plus `3 · 2^{d-2}` bound and equality cases,
-- `theorem_1_8_proof` (`\label{thm:strong}`): Full proof of Theorem 1.8 combining
-  `FactorSplitting`, `lemma_2_1`, and `theorem_1_7_proof`.
+- Complete theorem `theorem_1_8_proof` (`\label{thm:strong}`): Full proof of Theorem 1.8
+  assembling `theorem_1_8_structural` from `FactorSplitting` with planar illumination
+  (`lemma_2_1`) and the quotient illumination and binomial lemmas proved in this module.
 -/
 
 @[expose] public section
@@ -4942,7 +4943,9 @@ private lemma isAffineEquivSet_prod {E₁ E₂ F₁ F₂ : Type*}
     · rintro ⟨⟨x₁, hx₁, rfl⟩, ⟨x₂, hx₂, rfl⟩⟩
       exact ⟨(x₁, x₂), ⟨hx₁, hx₂⟩, rfl⟩
 
-/-- `VerticesOnTwoParallelLines` implies at most 4 vertices (since each line holds at most 2 extreme points). -/
+/-- For a 2-dimensional polytope `F` (`IsPolytope F` and `affineDim F = 2`),
+`VerticesOnTwoParallelLines F` places `V(F)` on two parallel lines in `affineSpan ℝ F`,
+implying at most `4` vertices (at most `2` extreme points per line). -/
 private lemma card_vertices_le_four_of_two_lines {F : Set E} (hPoly : IsPolytope F)
     (hdim : affineDim F = 2) (h2L : VerticesOnTwoParallelLines F) :
     {v | IsVertex F v}.ncard ≤ 4 := by

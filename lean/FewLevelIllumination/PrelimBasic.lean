@@ -8,7 +8,8 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 /-!
 # Section 2 Preliminaries: Polygons, Tilting, Bounding Boxes, Rigidity, and Face Inheritance
 
-Provides the Section 2 geometric tools used across Sections 3–6:
+Intermediate geometric lemmas for Section 2 used across Sections 3–6 (helper lemmas only; no
+top-level compared paper theorems):
 - Face inheritance for polytopes, `k`-levelness, and absence of triangular two-faces,
 - Full-dimensional bridges (`interior`/`frontier` vs `intrinsicInterior`/`intrinsicFrontier`),
 - Compatibility vs translate intersection `(U + x) ∩ (U + y) ≠ ∅` vs antipodality,
@@ -425,8 +426,9 @@ theorem intrinsicFrontier_eq_frontier_of_affineDim_eq {d : ℕ} {K : Set (Fin d 
   rw [← closure_sdiff_intrinsicInterior (𝕜 := ℝ) K, intrinsicInterior_eq_interior_of_top htop,
     frontier]
 
-/-- Characterization of compatibility on a convex body: `x, y ∈ ∂K` share a light iff
-`(relint K + x) ∩ (relint K + y) ≠ ∅`, iff `x ≠ y` and `¬ AreAntipodal K x y`. -/
+/-- Characterization of compatibility on a convex body: `x, y ∈ ∂K` satisfy `AreCompatible K x y`
+iff `x ≠ y` and `(relint K + x) ∩ (relint K + y) ≠ ∅` (which, for distinct `x ≠ y`, is also
+equivalent to `¬ AreAntipodal K x y`, proved below). -/
 theorem areCompatible_iff_inter_nonempty {K : Set E} (hK : IsConvexBody K)
     {x y : E} (hx : x ∈ intrinsicFrontier ℝ K) (hy : y ∈ intrinsicFrontier ℝ K) :
     AreCompatible K x y ↔
@@ -1784,9 +1786,10 @@ theorem lemma_2_1 {K : Set E} (hPoly : IsPolytope K) (hdim : affineDim K = 2)
   exact lemma_2_1_fullDim hK₀_poly hK₀_dim hK₀_notPar
 
 /-- **Lemma 2.2 (`\label{lem:tilt}`):** Let `K` be a convex body and `A ⊆ ∂K` a nonempty exposed
-face. Any finite list of directions `V` serving `A` in its own affine hull can be tilted to a
-list of at most `V.card` directions serving `A` in `K`, while retaining coverage in `K` of any
-compact subset `S ⊆ ∂K` already served by `V`. -/
+face. Any finite set of directions `V` that either illuminates `A` in its own affine hull when
+`1 ≤ affineDim A`, or contains `0` when `affineDim A = 0` (so `A` is a singleton), can be tilted
+to a set `W` of at most `V.card` directions illuminating `A` in `K`, while retaining coverage in
+`K` of any compact subset `S ⊆ ∂K` already illuminated by `V`. -/
 theorem lemma_2_2 {K A S : Set E} (hK : IsConvexBody K)
     (hA : IsExposedFace K A) (hAfront : A ⊆ intrinsicFrontier ℝ K)
     (hScomp : IsCompact S) (hSsub : S ⊆ intrinsicFrontier ℝ K)

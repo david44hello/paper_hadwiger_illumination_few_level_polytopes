@@ -6,12 +6,15 @@ public import FewLevelIllumination.PrelimBasic
 /-!
 # Section 5.1: Extreme-Face Codimension Bound and Cone Contact Corollary
 
-Proves:
-- `theorem_1_2_proof` (`\label{thm:height}`): On a polytope without triangular two-faces,
-  an affine function taking `m` vertex values has both extreme faces of codimension `≤ m - 1`,
+Complete theorem proofs (together with auxiliary polytope face-lattice lemmas):
+- `theorem_1_2_proof` (`\label{thm:height}`): On a nonempty polytope without triangular
+  two-faces, an affine function taking `m` distinct vertex values has both extreme faces of
+  codimension `≤ m - 1` (coinciding when `m = 1`),
 - `theorem_1_2_sharp_proof`: Sharpness via coordinate sums on unit cubes `[0, 1]^d`,
-- `corollary_5_1_proof` (`\label{cor:contact}`): Every nonempty `j`-face `L` of the depth-1
-  quotient section lifts to an exposed face of `K` with at least `j + 2` distinct vertex depths.
+- `corollary_5_1_proof` (`\label{cor:contact}`): On a nonempty polytope `K` without triangular
+  two-faces and a nonnegative affine function `z` vanishing on `C = minFace K z` whose first
+  positive vertex value is normalized to `1`, every exposed `j`-face `L` of the depth-1 quotient
+  section lifts to an exposed face `F` of `K` with at least `j + 2` distinct vertex depths.
 -/
 
 @[expose] public section

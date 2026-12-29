@@ -7,11 +7,11 @@ public import Mathlib
 /-!
 # Section 3.2: Parabola Lifting and Sharp Restricted Simultaneous Illumination Maxima
 
-Proves:
-- `lemma_3_2` (`\label{lem:lift}`): For every `d ≥ 2`, there exist `3 · 2^{d-2}` pairwise
+Intermediate lifting lemma and complete compared theorem proof:
+- Intermediate lemma `lemma_3_2` (`\label{lem:lift}`): For every `d ≥ 2`, there exist `3 · 2^{d-2}` pairwise
   antipodal points in their full-dimensional convex hull in `ℝ^d`, all projecting onto distinct
   points of the parabola `(t, t^2)`,
-- `theorem_1_11_proof` (`\label{thm:maxima}`): Sharp restricted simultaneous illumination maxima
+- Complete theorem `theorem_1_11_proof` (`\label{thm:maxima}`): Sharp restricted simultaneous illumination maxima
   `max I(P_1, ..., P_m) = ∑ N_i` and `max I(Q, P_1, ..., P_m) = 2^d + ∑ N_i - (d + 1)` for
   `d ≥ 3`, `m ≥ 1`, and `d + 1 ≤ N_i ≤ 3 · 2^{d-2}`.
 -/

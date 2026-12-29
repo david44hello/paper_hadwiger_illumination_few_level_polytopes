@@ -16,7 +16,7 @@ Lean 4 source: https://github.com/david44hello/paper_hadwiger_illumination_few_l
 
 Theorem numbers as in version 1 of the paper.
 
-All 18 compared declarations covering the main results of version 1 are proved using only Lean's three standard axioms: 16 unconditionally, and 2 (`Theorem 1.4` and the three-dimensional branch of `Corollary 1.5`) conditional on one explicit typed cited theorem (`TenPointIllumination3D`, DOI `10.5281/zenodo.25705722`). See [`lean/README.md`](lean/README.md) for the statement map and reproduction instructions.
+All 18 compared declarations covering the main results of version 1 are proved using only Lean's three standard axioms: 16 unconditionally, and 2 (`Theorem 1.4` and the three-dimensional branch of `Corollary 1.5`) given one explicit typed theorem hypothesis (`TenPointIllumination3D`, DOI `10.5281/zenodo.25705722`, a cited result from the literature not formalized in this repository). See [`lean/README.md`](lean/README.md) for the statement map and reproduction instructions.
 
 Blog and proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_hadwiger_illumination_few_level_polytopes/
 
@@ -39,7 +39,7 @@ Blog and proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_hadwig
 Independent RFC 3161 and OpenTimestamps (Bitcoin blockchain) cryptographic timestamp proofs for each public release:
 
 - **`v1`** — [`timestamps/v1/TIMESTAMP_PROOF.md`](https://github.com/david44hello/paper_hadwiger_illumination_few_level_polytopes/blob/main/timestamps/v1/TIMESTAMP_PROOF.md) | signed manifest [`timestamps/v1/SHA256SUMS.txt`](https://github.com/david44hello/paper_hadwiger_illumination_few_level_polytopes/blob/main/timestamps/v1/SHA256SUMS.txt) (3 files: PDF, TeX source, source archive) | RFC 3161 (DigiCert): `2026-12-28 18:10:36 UTC` (verified) | Bitcoin (OpenTimestamps): **Confirmed in Bitcoin block #982046** (`2026-12-28 18:41:45 UTC`)
-- **`lean_v1`** — [`timestamps/lean_v1/TIMESTAMP_PROOF.md`](https://github.com/david44hello/paper_hadwiger_illumination_few_level_polytopes/blob/main/timestamps/lean_v1/TIMESTAMP_PROOF.md) | signed manifest [`timestamps/lean_v1/SHA256SUMS.txt`](https://github.com/david44hello/paper_hadwiger_illumination_few_level_polytopes/blob/main/timestamps/lean_v1/SHA256SUMS.txt) (35 files under `lean/`) | RFC 3161 (DigiCert): `2026-12-29 08:36:58 UTC` (verified) | Bitcoin (OpenTimestamps): submitted `2026-12-29 08:36 UTC` (pending confirmation)
+- **`lean_v1`** — [`timestamps/lean_v1/TIMESTAMP_PROOF.md`](https://github.com/david44hello/paper_hadwiger_illumination_few_level_polytopes/blob/main/timestamps/lean_v1/TIMESTAMP_PROOF.md) | signed manifest [`timestamps/lean_v1/SHA256SUMS.txt`](https://github.com/david44hello/paper_hadwiger_illumination_few_level_polytopes/blob/main/timestamps/lean_v1/SHA256SUMS.txt) (35 files under `lean/`) | RFC 3161 (DigiCert): `2026-12-29 10:02:52 UTC` (verified) | Bitcoin (OpenTimestamps): submitted `2026-12-29 10:03 UTC` (pending confirmation)
 
 Each proof certifies its own signed `timestamps/<version>/SHA256SUMS.txt` manifest (distinct from any repository root `SHA256SUMS` file), listing the exact files covered by that release timestamp.
 

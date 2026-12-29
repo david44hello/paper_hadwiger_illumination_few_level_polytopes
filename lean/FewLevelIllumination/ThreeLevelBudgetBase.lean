@@ -7,16 +7,19 @@ public import FewLevelIllumination.VertexGenerated
 public import Mathlib.Tactic
 
 /-!
-# Section 6.1–6.3: Triangle Charges and Half-Triangle Illumination Bound for Three-Level Polytopes
+# Section 6.1–6.2: Base Helpers, Triangle Charges, and Sharp Example for Three-Level Polytopes
 
-Proves:
-- `lemma_6_1` (`\label{lem:charges}`): At every middle vertex `x` between facet `B` and opposite
-  face `C`, there are at least `l(x) - 1` triangles with apex `x` and edge on `B`, at least
-  `a(x) - 1` triangles with apex `x` and edge on `C`, and every middle edge `xy` with
+Intermediate geometric lemmas and base definitions for Section 6 (helper lemmas only; the
+complete inductive proof of `theorem_1_3_proof` is assembled in `ThreeLevelBudget.lean`):
+- `lemma_6_1_vertex_charges` (`\label{lem:charges}`, vertex-charge clauses): At every middle
+  vertex `x` between facet `B` and opposite face `C`, there are at least `l(x) - 1` triangles
+  with apex `x` and base edge on `B`, and at least `a(x) - 1` triangles with apex `x` and base
+  edge on `C`,
+- `lemma_6_1` (`\label{lem:charges}`, horizontal-edge clause): Given the vertex-charge bounds
+  `hmid` (supplied by `lemma_6_1_vertex_charges`), every middle edge `xy` with
   `y - x ∉ vectorSpan ℝ C` lies in a triangle with third vertex on `C`,
-- `theorem_1_3_proof` (`\label{thm:budget}`): For every three-level non-parallelotope `d`-polytope
-  (`d ≥ 2`), `I(K) ≤ 3 · 2^{d-2} + T_K / 2`, strict when `T_K > 0`, and sharp when `T_K = 0`
-  (attained by `Z_3 × [0, 1]^{d-2}`).
+- `BudgetBound` and `budget_sharp_example`: Defines the target bound for Theorem 1.3 and proves
+  its sharpness at `T_K = 0` via `Z_3 × [0, 1]^{d-2}`.
 -/
 
 @[expose] public section

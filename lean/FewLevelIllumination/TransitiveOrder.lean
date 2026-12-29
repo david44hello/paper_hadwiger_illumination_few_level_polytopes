@@ -7,10 +7,10 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 /-!
 # Section 4.4: Ordering the Targets and Theorem 1.9
 
-Proves:
-- `lemma_4_5` (`\label{lem:order}`): Direct Borel earliest-active selection giving
+Intermediate selection lemma and complete compared theorem proof:
+- Intermediate lemma `lemma_4_5` (`\label{lem:order}`): Direct Borel earliest-active selection giving
   `V_μ(Y) - V_μ(Q) ≥ m(Y) - #Q` for any interior Borel probability measure `μ`,
-- `theorem_1_9_proof` (`\label{thm:light}`): For a full-dimensional three-level `d`-polytope `K`
+- Complete theorem `theorem_1_9_proof` (`\label{thm:light}`): For a full-dimensional three-level `d`-polytope `K`
   and `Y = Q ⊔ P` with `Q` independent and `P ⊆ V(K)` transitively orientable,
   `m(Y) ≤ V_μ(Y)`, `m(Y) ≤ |K + Y| / |K| ≤ 2^d`, and `m(Y) = 2^d ↔ IsParallelotope K ∧ V(K) ⊆ Y`.
 -/

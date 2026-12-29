@@ -4,11 +4,16 @@ module
 public import FewLevelIllumination.Basic
 
 /-!
-# Concrete Non-Vacuous Witnesses for Core Definitions
+# Concrete Non-Vacuity Witnesses for Selected Core Definitions
 
-Verifies that all core definitions in `FewLevelIllumination.Defs` are non-vacuous and agree
-with ordinary geometric objects on concrete examples (`unitCube 1`, `unitCube 2`, `unitCube 3`,
-`pentagonH`, `diagCubeQuotient 3`).
+Provides elementary compiled witnesses on concrete objects (`unitCube d` for `d = 2, 3`,
+`pentagonH`, and `diagCubeQuotient k`): dimension, polytopality, parallelotope status, and
+illumination numbers of `unitCube 2` and `unitCube 3`; nonemptiness and membership of the
+extra vertex `(-1/2, 1/2)` in `pentagonH`; nonemptiness of `diagCubeQuotient k`; and
+nontriviality (two distinct points) of `diagCubeQuotient 3`. This file does not test all core
+definitions (such as compatibility orientations, domination mass, or simultaneous illumination);
+the stronger polygon, quotient, measure, and illumination properties are proved in the main
+library modules (`VertexGenerated.lean`, `TransitiveOrder.lean`, `SimMaxima.lean`, etc.).
 -/
 
 @[expose] public section

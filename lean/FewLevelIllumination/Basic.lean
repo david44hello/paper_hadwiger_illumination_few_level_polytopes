@@ -10,7 +10,8 @@ public import Mathlib.Topology.Algebra.Module.FiniteDimension
 /-!
 # Shared Convexity, Polytope, and Illumination Core
 
-Provides the common geometric toolkit shared across all five theorems:
+Intermediate geometric lemmas providing the shared convexity, polytope, and illumination toolkit
+used across the proof library (helper lemmas only; no top-level compared paper theorems):
 - Relative interior / boundary properties (`intrinsicFrontier_eq_sdiff`, step shortening,
   finite illuminating sets, characterization of `illuminationNumber`),
 - Affine invariance of `affineDim`, `intrinsicInterior`, `intrinsicFrontier`, `Illuminates`,

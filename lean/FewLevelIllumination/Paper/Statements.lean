@@ -109,9 +109,10 @@ theorem corollary_1_5_budget
       (illuminationNumber K = 2 ^ (affineDim K) ↔ IsParallelotope K) :=
   corollary_1_5_budget_proof hPoly hd h3 hT
 
-/-- **Corollary 1.5 (`\label{cor:budget-hadwiger}`):** Combined statement (`T_K ≤ 2^{d-1}` or
-`d = 3`); conditional on published input `[6, Corollary 1.4]` (`TenPointIllumination3D`) for the
-`d = 3` branch. -/
+/-- **Corollary 1.5 (`\label{cor:budget-hadwiger}`):** For every three-level `d`-polytope `K`
+(`d ≥ 2`) with either `T_K ≤ 2^{d-1}` or `d = 3`, `I(K) ≤ 2^d` with equality precisely for
+parallelotopes; conditional on published input `[6, Corollary 1.4]` (`TenPointIllumination3D`)
+for the `d = 3` branch. -/
 theorem corollary_1_5 (hD : TenPointIllumination3D)
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     {K : Set E} (hPoly : IsPolytope K) (hd : 2 ≤ affineDim K) (h3 : IsThreeLevel K)
@@ -283,9 +284,12 @@ theorem proposition_3_6 {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [
       (illuminationNumber K = 2 ^ (affineDim K) ↔ IsParallelotope K) :=
   proposition_3_6_proof hPoly hd h3 hNoTri
 
-/-- **Corollary 5.1 (`\label{cor:contact}`):** Cone contact height bound over exposed faces of
-the depth-1 section `R` under the shifted affine quotient projection `π(x) = W.mkQ (x - p₀)`
-placing the minimizing face `C = minFace K z` at the origin. -/
+/-- **Corollary 5.1 (`\label{cor:contact}`):** On a nonempty polytope `K` without triangular
+two-faces and a nonnegative affine function `z` vanishing on `C = minFace K z` whose first
+positive vertex value is normalized to `1` (`∃ v ∈ V(K), z v = 1` and
+`∀ v ∈ V(K), 0 < z v → 1 ≤ z v`), every exposed face `L` of the depth-1 section `R` under the
+shifted affine quotient projection `π(x) = W.mkQ (x - p₀)` lifts to an exposed face `F` of `K`
+with at least `affineDim L + 2` distinct vertex values of `z`. -/
 theorem corollary_5_1 {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     {K : Set E} (hPoly : IsPolytope K) (hKne : K.Nonempty)
     (hNoTri : HasNoTriangularTwoFace K) (z : E →ᵃ[ℝ] ℝ)

@@ -6,7 +6,8 @@ public import FewLevelIllumination.PrelimBasic
 /-!
 # Section 4.1 & 4.2: Polygon Factor Splitting and Three-Level Zonotopes
 
-Proves:
+Intermediate structural lemmas (the complete compared declaration `theorem_1_8_proof`, adding the
+illumination conclusions, is assembled in `VertexGenerated.lean`):
 - `lemma_4_1` (`\label{lem:p-prism}`): Under the hypotheses of Theorem 1.8, a face whose vertices
   lie on two distinct levels of an affine height has translate end sections,
 - `lemma_4_2` (`\label{lem:p-polygon}`): Under the hypotheses of Theorem 1.8, every noncentrally
@@ -14,7 +15,7 @@ Proves:
 - `lemma_4_3_zonotope` & `lemma_4_3_blocks` (`\label{lem:blocks}`): Every positive-dimensional
   polytope whose two-faces are centrally symmetric is a zonotope; if also three-level, it is
   affinely equivalent to a product of segments and `Z_k` (`k ≥ 3`),
-- `theorem_1_8_structural`: Structural factorization part of Theorem 1.8.
+- `theorem_1_8_structural`: Structural factorization step of Theorem 1.8.
 -/
 
 @[expose] public section
