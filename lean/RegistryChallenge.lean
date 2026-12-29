@@ -15,6 +15,9 @@ public import Mathlib.LinearAlgebra.Dual.Defs
 public import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
+set_option maxSynthPendingDepth 3
+
+
 /-!
 # Core Definitions for Hadwiger Illumination of Three- and Four-Level Polytopes
 
